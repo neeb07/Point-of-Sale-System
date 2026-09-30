@@ -1,3 +1,5 @@
+import { localDay } from '@/lib/local-date';
+
 const BASE_URL = 'http://localhost:3001/api';
 
 /**
@@ -198,7 +200,7 @@ export const settingsAPI = {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `pos_backup_${new Date().toISOString().split('T')[0]}.db`;
+    a.download = `pos_backup_${localDay()}.db`;
     a.click();
     URL.revokeObjectURL(url);
   },

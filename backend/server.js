@@ -273,7 +273,7 @@ app.get('/api/backup', requireAdmin, (req, res) => {
     return res.status(404).json({ error: 'Database file not found' });
   }
 
-  const date = new Date().toISOString().split('T')[0];
+  const date = require('./db/local-date').localToday();
   res.download(dbPath, `pos_backup_${date}.db`);
 });
 

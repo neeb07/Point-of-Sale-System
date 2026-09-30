@@ -9,6 +9,7 @@ import { settingsAPI, reportsAPI, shiftsAPI, syncAPI } from '@/api/index';
 import { useAuth } from '@/context/AuthContext';
 import { useSettings } from '@/lib/SettingsContext';
 import useConfirm from '@/components/pos/useConfirm';
+import { localDay } from '@/lib/local-date';
 
 const NAV_ITEMS = [
   { id: 'restaurant', label: 'Restaurant', icon: Store },
@@ -1119,7 +1120,7 @@ export default function Settings() {
 
       // 2. Fallback: Manual PDF Generation & Share
       setToast({ message: 'Generating manual report PDF...', type: 'info' });
-      const today = new Date().toISOString().split('T')[0];
+      const today = localDay();
       const data = await reportsAPI.kpi({ startDate: today, endDate: today }).catch(() => ({}));
       
       const totalRevenue = data.total_revenue || 0;

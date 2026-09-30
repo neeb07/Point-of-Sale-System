@@ -3,6 +3,7 @@ const router = express.Router();
 const db = require('../db/database');
 const PDFDocument = require('pdfkit');
 const FormData = require('form-data');
+const { localToday } = require('../db/local-date');
 const fetch = (...args) => import('node-fetch').then(({ default: f }) => f(...args));
 
 // ── CONFIG ────────────────────────────────────────────────────────────────────
@@ -230,7 +231,9 @@ router.post('/send-daily-report', async (req, res) => {
     });
   }
 
-  const today = new Date().toISOString().split('T')[0];
+  // The till's own day, not UTC — a report sent after midnight otherwise
+  // covers the day before. See db/local-date.
+  const today = localToday();
   const dateStr = new Date().toLocaleDateString('en-PK', {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
   });
@@ -290,7 +293,7 @@ router.post('/send-daily-report', async (req, res) => {
     // Also fetch yesterday's KPI for trend
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
-    const yStr = yesterday.toISOString().split('T')[0];
+    const yStr = yesterday.toLocaleDateString('en-CA');
     const prevKpi = db.prepare(`
       SELECT COALESCE(SUM(total),0) as total_revenue FROM orders
       WHERE DATE(created_at)=DATE(?) AND status!='voided'

@@ -8,6 +8,7 @@ import Toast from '@/components/pos-ui/Toast';
 import useConfirm from '@/components/pos/useConfirm';
 import { staffAPI, branchesAPI } from '@/api/index';
 import { useSettings } from '@/lib/SettingsContext';
+import { localDay, daysAgo, monthStart } from '@/lib/local-date';
 
 const AVATAR_COLORS = ['#DC2626', '#8B5CF6', '#3B82F6', '#10B981', '#EF4444', '#F59E0B'];
 
@@ -208,16 +209,18 @@ export default function Cashier() {
   const loadPerformance = async () => {
     try {
       const params = {};
+      // Local dates, not UTC: see lib/local-date. "Today" here has to mean
+      // the same day the sales were filed under, or the late shift reads the
+      // day before its own takings.
       if (perfDate === 'today') {
-        const today = new Date().toISOString().split('T')[0];
-        params.from = today;
-        params.to = today;
+        params.from = localDay();
+        params.to = localDay();
       } else if (perfDate === 'week') {
-        params.from = new Date(Date.now() - 6 * 86400000).toISOString().split('T')[0];
-        params.to = new Date().toISOString().split('T')[0];
+        params.from = daysAgo(6);
+        params.to = localDay();
       } else if (perfDate === 'month') {
-        params.from = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
-        params.to = new Date().toISOString().split('T')[0];
+        params.from = monthStart();
+        params.to = localDay();
       }
       const raw = await staffAPI.performance(params);
 
