@@ -64,6 +64,17 @@ const lineUnitPrice = (i: DealItem) =>
  * shown — "Tikka (Medium)" here would read as a promise the receipt then
  * breaks.
  */
+/**
+ * A line that should name a size but does not.
+ *
+ * The item is sold in sizes, yet this deal pins none — so the kitchen ticket
+ * says "Crispy Wings" with no idea whether that is six pieces or twelve, and
+ * the customer's copy cannot say what the price covered. The editor refuses
+ * to save one and offers to fix it in place; the older deals that predate
+ * sizes are found the same way.
+ */
+const needsSize = (i: DealItem) => i.has_variants === 1 && i.variant_id == null;
+
 const lineName = (i: DealItem) => {
   const size = i.variant_label ? ` (${i.variant_label})` : '';
   if (/pizza/i.test(i.category || '')) return `Pizza${size} — flavour chosen at the till`;
@@ -116,6 +127,12 @@ export default function Deals() {
   const [itemPickerOpen, setItemPickerOpen] = useState(false);
   /** Item awaiting a size choice before it can be added to the deal. */
   const [variantPickerItem, setVariantPickerItem] = useState<MenuItem | null>(null);
+  /**
+   * Set when the size picker is fixing a line already in the deal rather than
+   * adding a new one. Without it the picker would add a second line — the
+   * sizeless one would stay, and the receipt would list the item twice.
+   */
+  const [sizingLine, setSizingLine] = useState<DealItem | null>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -188,6 +205,18 @@ export default function Deals() {
     commitItem(menuItem, null);
   };
 
+  /** Give an existing line its size, in place. */
+  const applySize = (line: DealItem, variant: Variant) => {
+    setFormItems(prev => prev.map(i =>
+      itemKey(i.menu_item_id, i.variant_id) === itemKey(line.menu_item_id, line.variant_id)
+        ? { ...i, variant_id: variant.id, variant_label: variant.label, variant_price: variant.price }
+        : i
+    ));
+    setVariantPickerItem(null);
+    setSizingLine(null);
+    setFormError('');
+  };
+
   const commitItem = (menuItem: MenuItem, variant: Variant | null) => {
     const key = itemKey(menuItem.id, variant?.id ?? null);
     const existing = formItems.find(i => itemKey(i.menu_item_id, i.variant_id) === key);
@@ -212,6 +241,7 @@ export default function Deals() {
 
     setItemPickerOpen(false);
     setVariantPickerItem(null);
+    setSizingLine(null);
   };
 
   const updateItemQty = (menu_item_id: number, variant_id: number | null | undefined, qty: number) => {
@@ -229,6 +259,13 @@ export default function Deals() {
     if (!formName.trim()) { setFormError('Deal name is required'); return; }
     if (!formPrice || isNaN(Number(formPrice)) || Number(formPrice) <= 0) { setFormError('Valid price is required'); return; }
     if (formItems.length === 0) { setFormError('Add at least one item to the deal'); return; }
+    const sizeless = formItems.filter(needsSize);
+    if (sizeless.length) {
+      setFormError(
+        `Choose a size for ${sizeless.map(i => i.name).join(', ')} — it is printed on the receipt, and the kitchen works from it.`
+      );
+      return;
+    }
 
     setSaving(true);
     setFormError('');
@@ -815,6 +852,22 @@ export default function Deals() {
                           <div style={{ fontSize: 12, color: TEXT_GRAY }}>
                             {formatMoney(lineUnitPrice(item))} each
                           </div>
+                          {needsSize(item) && (
+                            <button
+                              onClick={() => {
+                                const full = menuItems.find(m => m.id === item.menu_item_id);
+                                if (full) { setSizingLine(item); setVariantPickerItem(full); }
+                              }}
+                              style={{
+                                marginTop: 4, padding: '2px 8px', borderRadius: 999,
+                                background: '#FFFBEB', border: '1px solid #FDE68A',
+                                color: '#92400E', fontSize: 11, fontWeight: 700,
+                                cursor: 'pointer', fontFamily: 'inherit',
+                              }}
+                            >
+                              No size chosen — set it
+                            </button>
+                          )}
                         </div>
 
                         {/* Qty controls */}
@@ -941,7 +994,7 @@ export default function Deals() {
             position: 'fixed', inset: 0, background: 'rgba(17,17,17,0.5)',
             zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}
-          onClick={() => setVariantPickerItem(null)}
+          onClick={() => { setVariantPickerItem(null); setSizingLine(null); }}
         >
           <div
             onClick={e => e.stopPropagation()}
@@ -957,7 +1010,7 @@ export default function Deals() {
                 {variantPickerItem.name}
               </h3>
               <button
-                onClick={() => setVariantPickerItem(null)}
+                onClick={() => { setVariantPickerItem(null); setSizingLine(null); }}
                 style={{ background: 'none', border: 'none', cursor: 'pointer', color: TEXT_LIGHT, padding: 4 }}
               >
                 <X size={18} />
@@ -972,7 +1025,7 @@ export default function Deals() {
               {variantPickerItem.variants?.map(v => (
                 <button
                   key={v.id}
-                  onClick={() => commitItem(variantPickerItem, v)}
+                  onClick={() => (sizingLine ? applySize(sizingLine, v) : commitItem(variantPickerItem, v))}
                   style={{
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                     padding: '12px 16px', borderRadius: 10,
