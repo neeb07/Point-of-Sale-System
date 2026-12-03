@@ -131,7 +131,8 @@ router.post('/heartbeat', requireBranch, async (req, res) => {
 
     // The response doubles as the downlink: the till compares menu_version to
     // decide whether to pull a new menu. Kept tiny so it survives a weak link.
-    const menu = await db.one('SELECT version FROM menu_version WHERE id = 1');
+    const menu = await db.one(
+      'SELECT version FROM branch_menu_version WHERE branch_id = $1', [req.branch.id]);
     const settings = await db.one('SELECT version FROM settings_version WHERE id = 1');
     const staff = await db.one('SELECT version FROM staff_version WHERE id = 1');
     res.json({

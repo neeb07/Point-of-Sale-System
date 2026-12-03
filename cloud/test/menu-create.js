@@ -63,17 +63,24 @@ let proc = null;
   ok('signed in', login.status === 200);
   if (login.status !== 200) { console.log('   ', JSON.stringify(login.body)); process.exit(1); }
 
-  const before = (await retry(() => call('GET', '/menu'))).body;
+  // The menu is per branch now, so every read and write names a branch. Use the
+  // first real branch, exactly as the dashboard's picker defaults to.
+  const branches = (await retry(() => call('GET', '/branches'))).body;
+  const BR = Array.isArray(branches) && branches.length ? branches[0].id : null;
+  ok('there is a branch to edit', BR != null);
+  if (BR == null) { console.log('   pair a branch first'); process.exit(1); }
+
+  const before = (await retry(() => call('GET', `/menu?branch_id=${BR}`))).body;
   const versionBefore = before.length;
 
   // Exactly the payload MenuManagement's modal submits — no has_variants, no
-  // variants array, description possibly null.
+  // variants array, description possibly null. The shim adds branch_id.
   const created = await retry(() => call('POST', '/menu', {
-    name: NAME, price: 321, category: 'Burger', image_url: '', description: null }));
+    name: NAME, price: 321, category: 'Burger', image_url: '', description: null, branch_id: BR }));
   ok("the cloud accepts the screen's payload", created.status === 201);
   ok('and moves the menu version', Number(created.body.menu_version) > 0);
 
-  const after = (await retry(() => call('GET', '/menu'))).body;
+  const after = (await retry(() => call('GET', `/menu?branch_id=${BR}`))).body;
   const mine = Array.isArray(after) ? after.find(i => i.name === NAME) : null;
   ok('the item appears in the menu', Boolean(mine));
   ok('with the price that was typed', mine && Number(mine.price) === 321);
@@ -86,8 +93,8 @@ let proc = null;
   // Remove it entirely: nothing has sold it, so there is no history to protect.
   const db = require('../db/pg');
   await db.run('DELETE FROM menu_items WHERE name = ?', [NAME]);
-  await db.run('UPDATE menu_version SET version = version + 1 WHERE id = 1');
-  const final = (await retry(() => call('GET', '/menu'))).body;
+  await db.run('UPDATE branch_menu_version SET version = version + 1 WHERE branch_id = ?', [BR]);
+  const final = (await retry(() => call('GET', `/menu?branch_id=${BR}`))).body;
   ok('cleaned up', Array.isArray(final) && !final.some(i => i.name === NAME));
   await db.close();
  } catch (e) {

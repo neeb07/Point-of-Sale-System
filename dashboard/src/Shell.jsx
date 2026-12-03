@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import LiveScreen from './LiveScreen';
 import { AuthProvider } from './pos-shims/AuthContext';
 import { POSProvider } from './pos-shims/POSContext';
+import { setMenuBranch } from './pos-shims/api';
 import { SettingsProvider } from '@/lib/SettingsContext';
 
 // The POS's own screens, rendered here rather than reimplemented. See
@@ -49,6 +50,15 @@ const TABS = [
 const CLOUD_OWNED = new Set(['menu', 'deals', 'settings', 'staff']);
 
 /**
+ * The two tabs whose content is now per branch.
+ *
+ * Each shop has its own menu and its own deals, so these tabs edit one branch at
+ * a time and show a picker to choose which. Everything else is either shared by
+ * the whole business (settings, staff) or recorded at the till and read-only.
+ */
+const PER_BRANCH_MENU = new Set(['menu', 'deals']);
+
+/**
  * Which tabs show only what the branches have sent, and cannot change it.
  *
  * Said once, plainly, rather than leaving someone to discover it by pressing a
@@ -61,6 +71,30 @@ export default function Shell({ user, onSignOut }) {
   const [tab, setTab] = useState('live');
   const active = TABS.find(t => t.key === tab) || TABS[0];
 
+  // The branches, for the Menu and Deals pickers. Loaded once; the menu tab
+  // defaults to the first so the owner lands on a real shop rather than an empty
+  // "choose a branch" state.
+  const [branches, setBranches] = useState([]);
+  const [menuBranch, setMenuBranchId] = useState(null);
+
+  useEffect(() => {
+    fetch('/api/branches', { credentials: 'include' })
+      .then(r => (r.ok ? r.json() : []))
+      .catch(() => [])
+      .then(rows => {
+        const list = Array.isArray(rows) ? rows : [];
+        setBranches(list);
+        setMenuBranchId(prev => (prev != null ? prev : (list[0] ? list[0].id : null)));
+      });
+  }, []);
+
+  // Set before the menu/deals screens render, so their first read asks for the
+  // right shop. Done in the body (not an effect) because a child's effects run
+  // before the parent's, and the children are what read this.
+  setMenuBranch(menuBranch);
+
+  const onBranchTab = PER_BRANCH_MENU.has(tab);
+
   const tabStyle = (isActive) => ({
     padding: '7px 14px', borderRadius: 8, fontSize: 14, fontWeight: 600,
     cursor: 'pointer', border: 'none', whiteSpace: 'nowrap',
@@ -71,7 +105,7 @@ export default function Shell({ user, onSignOut }) {
   return (
     <AuthProvider user={user} onSignOut={onSignOut}>
       <SettingsProvider>
-        <POSProvider>
+        <POSProvider branchId={menuBranch}>
           <div style={{ minHeight: '100vh', background: '#F5F5F0' }}>
             <header style={{
               background: '#FFFFFF', borderBottom: '1px solid #E5E7EB',
@@ -102,7 +136,39 @@ export default function Shell({ user, onSignOut }) {
               </div>
             </header>
 
-            {CLOUD_OWNED.has(tab) && tab !== 'settings' && (
+            {onBranchTab && (
+              <div style={{
+                background: '#F0FDF4', borderBottom: '1px solid #BBF7D0',
+                color: '#166534', padding: '9px 20px', fontSize: 13,
+                display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
+              }}>
+                {/* One picker, only when there is more than one shop to choose. */}
+                {branches.length > 1 && (
+                  <select
+                    value={menuBranch ?? ''}
+                    onChange={e => setMenuBranchId(Number(e.target.value))}
+                    style={{
+                      padding: '5px 10px', borderRadius: 8, fontSize: 13,
+                      fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
+                      background: '#111827', color: '#FFFFFF', border: '1px solid #111827',
+                    }}
+                  >
+                    {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                  </select>
+                )}
+                <span>
+                  {(() => {
+                    const name = (branches.find(b => b.id === menuBranch) || {}).name;
+                    const where = name ? `the ${name} till` : 'that branch’s till';
+                    return `Each branch has its own ${active.label.toLowerCase()}.
+                      Changes here reach only ${where} on its next sync, and the
+                      till cannot change it itself.`;
+                  })()}
+                </span>
+              </div>
+            )}
+
+            {CLOUD_OWNED.has(tab) && tab !== 'settings' && !onBranchTab && (
               <div style={{
                 background: '#F0FDF4', borderBottom: '1px solid #BBF7D0',
                 color: '#166534', padding: '9px 20px', fontSize: 13,
@@ -147,6 +213,12 @@ export default function Shell({ user, onSignOut }) {
 
             {tab === 'live'
               ? <LiveScreen user={user} onSignOut={onSignOut} embedded />
+              : onBranchTab && menuBranch == null
+              ? (
+                <div style={{ padding: '24px 20px', color: '#6B7280', fontSize: 14 }}>
+                  Loading branches…
+                </div>
+              )
               : (
                 /*
                  * `pos-screen` unclamps the till's full-viewport shell. Several
@@ -154,8 +226,12 @@ export default function Shell({ user, onSignOut }) {
                  * which is right beside a sidebar in Electron and wrong below a
                  * header in a browser — it puts the bottom of every report off
                  * the screen with no way to scroll to it. See styles.css.
+                 *
+                 * Keyed by the branch on the two per-branch tabs, so switching
+                 * shops remounts the screen and it reloads that branch's menu or
+                 * deals rather than showing the previous one's.
                  */
-                <div className="pos-screen">
+                <div className="pos-screen" key={onBranchTab ? `${tab}:${menuBranch}` : tab}>
                   <active.Screen />
                 </div>
               )}

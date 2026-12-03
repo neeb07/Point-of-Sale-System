@@ -53,7 +53,8 @@ const ALSO_CLEARED = [
 /** Named so the test can assert on it, and so a future table has to be placed deliberately. */
 const KEPT = [
   'branches', 'menu_items', 'item_variants', 'deals', 'deal_items',
-  'cloud_settings', 'ingredients', 'menu_version', 'settings_version', 'staff_version',
+  'cloud_settings', 'ingredients', 'menu_version', 'branch_menu_version',
+  'settings_version', 'staff_version',
 ];
 
 const DELETE_ORDER = [...CLEARED, ...ALSO_CLEARED];

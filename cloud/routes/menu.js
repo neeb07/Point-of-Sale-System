@@ -33,20 +33,45 @@ const num = (v) => (v == null || v === '' || Number.isNaN(Number(v)) ? null : Nu
 const str = (v) => (v == null ? null : String(v));
 
 /**
- * Every edit moves the version.
+ * Every edit moves that branch's version.
  *
- * Called inside the same transaction as the change itself, so a till can never
- * see a version that promises a menu the cloud did not manage to save.
+ * The version is per branch now, so editing one shop's menu leaves the other
+ * shop's till untouched. Called inside the same transaction as the change
+ * itself, so a till can never see a version that promises a menu the cloud did
+ * not manage to save. Upserts, so a branch paired after the last boot still gets
+ * a row rather than a silently missing bump.
  */
-async function bumpVersion(client) {
-  const r = await client.query(
-    'UPDATE menu_version SET version = version + 1, updated_at = NOW() WHERE id = 1 RETURNING version');
+async function bumpVersion(client, branchId) {
+  const r = await client.query(`
+    INSERT INTO branch_menu_version (branch_id, version, updated_at)
+    VALUES ($1, 1, NOW())
+    ON CONFLICT (branch_id) DO UPDATE
+      SET version = branch_menu_version.version + 1, updated_at = NOW()
+    RETURNING version
+  `, [branchId]);
   return r.rows[0].version;
 }
 
-async function currentVersion() {
-  const row = await db.one('SELECT version FROM menu_version WHERE id = 1');
+async function currentVersion(branchId) {
+  const row = await db.one(
+    'SELECT version FROM branch_menu_version WHERE branch_id = ?', [branchId]);
   return row ? Number(row.version) : 0;
+}
+
+/**
+ * Which branch's menu a dashboard request is editing.
+ *
+ * A per-branch login is pinned to its own site and cannot reach across to the
+ * other. The owner (no branch on the account) chooses, and the screen sends the
+ * choice as `branch_id` — on the query string for reads, in the body for writes.
+ * Returns null when there is nothing to go on, so the caller can refuse rather
+ * than guess.
+ */
+function menuBranchId(req) {
+  if (req.user && req.user.branchId) return Number(req.user.branchId);
+  const raw = req.query.branch_id ?? (req.body && req.body.branch_id);
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n : null;
 }
 
 /* ------------------------------------------------------- the dashboard -- */
@@ -54,10 +79,18 @@ async function currentVersion() {
 /** Matches the till's own `GET /api/menu`, so its Menu screen works unchanged. */
 router.get('/', requireUser, async (req, res) => {
   const includeInactive = req.query.include_inactive === '1' || req.query.include_inactive === 'true';
+  const branchId = menuBranchId(req);
+  if (!branchId) return res.status(400).json({ error: 'branch_id is required' });
   try {
     const items = await db.q(
-      `SELECT * FROM menu_items ${includeInactive ? '' : 'WHERE active = 1'} ORDER BY category, name`);
-    const variants = await db.q('SELECT * FROM item_variants ORDER BY sort_order');
+      `SELECT * FROM menu_items
+        WHERE branch_id = ? ${includeInactive ? '' : 'AND active = 1'}
+        ORDER BY category, name`, [branchId]);
+    const variants = await db.q(`
+      SELECT iv.* FROM item_variants iv
+        JOIN menu_items mi ON mi.id = iv.menu_item_id
+       WHERE mi.branch_id = ?
+       ORDER BY iv.sort_order`, [branchId]);
 
     const byItem = new Map();
     variants.forEach(v => {
@@ -79,14 +112,16 @@ router.get('/', requireUser, async (req, res) => {
 router.post('/', requireUser, async (req, res) => {
   const { name, category, price, description, has_variants, variants, image_url } = req.body || {};
   if (!name) return res.status(400).json({ error: 'Name required' });
+  const branchId = menuBranchId(req);
+  if (!branchId) return res.status(400).json({ error: 'branch_id is required' });
 
   try {
     const result = await db.tx(async (client) => {
       const item = await client.query(`
-        INSERT INTO menu_items (name, category, price, image_url, has_variants, description, active)
-        VALUES ($1, $2, $3, $4, $5, $6, 1) RETURNING *
+        INSERT INTO menu_items (name, category, price, image_url, has_variants, description, active, branch_id)
+        VALUES ($1, $2, $3, $4, $5, $6, 1, $7) RETURNING *
       `, [str(name), str(category), num(price) || 0, str(image_url),
-          has_variants ? 1 : 0, str(description)]);
+          has_variants ? 1 : 0, str(description), branchId]);
 
       const id = item.rows[0].id;
       if (has_variants && Array.isArray(variants)) {
@@ -96,7 +131,7 @@ router.post('/', requireUser, async (req, res) => {
             [id, str(v.label), num(v.price) || 0, num(v.sort_order) ?? i]);
         }
       }
-      const version = await bumpVersion(client);
+      const version = await bumpVersion(client, branchId);
       return { ...item.rows[0], menu_version: version };
     });
     res.status(201).json(result);
@@ -135,7 +170,8 @@ router.put('/:id', requireUser, async (req, res) => {
             [req.params.id, str(v.label), num(v.price) || 0, num(v.sort_order) ?? i]);
         }
       }
-      const version = await bumpVersion(client);
+      // The item carries its own branch, so only that branch's till re-pulls.
+      const version = await bumpVersion(client, item.rows[0].branch_id);
       return { ...item.rows[0], menu_version: version };
     });
 
@@ -158,9 +194,9 @@ router.delete('/:id', requireUser, async (req, res) => {
   try {
     const result = await db.tx(async (client) => {
       const r = await client.query(
-        'UPDATE menu_items SET active = 0 WHERE id = $1 RETURNING id', [req.params.id]);
+        'UPDATE menu_items SET active = 0 WHERE id = $1 RETURNING id, branch_id', [req.params.id]);
       if (!r.rows.length) return null;
-      await bumpVersion(client);
+      await bumpVersion(client, r.rows[0].branch_id);
       return true;
     });
     if (!result) return res.status(404).json({ error: 'Menu item not found' });
@@ -179,7 +215,7 @@ router.delete('/:id', requireUser, async (req, res) => {
  */
 router.get('/version', requireBranch, async (req, res) => {
   try {
-    res.json({ version: await currentVersion() });
+    res.json({ version: await currentVersion(req.branch.id) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -199,18 +235,28 @@ router.get('/version', requireBranch, async (req, res) => {
  */
 router.get('/snapshot', requireBranch, async (req, res) => {
   try {
-    const version = await currentVersion();
-    const items = await db.q('SELECT * FROM menu_items WHERE active = 1 ORDER BY category, name');
-    const variants = await db.q('SELECT * FROM item_variants ORDER BY sort_order');
-    const deals = await db.q('SELECT * FROM deals WHERE active = 1 ORDER BY name');
+    const branchId = req.branch.id;
+    const version = await currentVersion(branchId);
+    const items = await db.q(
+      'SELECT * FROM menu_items WHERE active = 1 AND branch_id = ? ORDER BY category, name',
+      [branchId]);
+    const variants = await db.q(`
+      SELECT iv.* FROM item_variants iv
+        JOIN menu_items mi ON mi.id = iv.menu_item_id
+       WHERE mi.branch_id = ?
+       ORDER BY iv.sort_order`, [branchId]);
+    const deals = await db.q(
+      'SELECT * FROM deals WHERE active = 1 AND branch_id = ? ORDER BY name', [branchId]);
     const dealItems = await db.q(`
       SELECT di.deal_id, di.quantity, di.description,
              mi.name AS item_name, iv.label AS variant_label
         FROM deal_items di
+        JOIN deals d ON d.id = di.deal_id
         LEFT JOIN menu_items mi ON mi.id = di.menu_item_id
         LEFT JOIN item_variants iv ON iv.id = di.variant_id
+       WHERE d.branch_id = ?
        ORDER BY di.id
-    `);
+    `, [branchId]);
 
     const variantsByItem = new Map();
     variants.forEach(v => {
@@ -254,3 +300,4 @@ router.get('/snapshot', requireBranch, async (req, res) => {
 module.exports = router;
 module.exports.currentVersion = currentVersion;
 module.exports.bumpVersion = bumpVersion;
+module.exports.menuBranchId = menuBranchId;

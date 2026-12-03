@@ -134,8 +134,10 @@ const stopCloud = () => { if (proc) { try { proc.kill(); } catch (e) {} proc = n
 
   console.log();
   console.log('=== THE CLOUD OWNS A MENU ===');
-  const cloudMenu = (await cloudCall('GET', '/menu')).body;
-  const cloudDeals = (await cloudCall('GET', '/deals')).body;
+  // The menu is per branch now, so reads say which one. The till drives this
+  // test as TEST_BRANCH_ID, so that is the branch whose menu it will pull.
+  const cloudMenu = (await cloudCall('GET', `/menu?branch_id=${TEST_BRANCH_ID}`)).body;
+  const cloudDeals = (await cloudCall('GET', `/deals?branch_id=${TEST_BRANCH_ID}`)).body;
   console.log(`   ${cloudMenu.length} items, ${cloudDeals.length} deals on the cloud`);
   ok('the menu imported', cloudMenu.length > 0 && cloudDeals.length > 0);
   ok('deals carry their lines', cloudDeals.some(d => (d.items || []).length > 0));
@@ -228,8 +230,8 @@ const stopCloud = () => { if (proc) { try { proc.kill(); } catch (e) {} proc = n
   cloudExec(`
     const db = require('./db/pg');
     (async () => {
-      await db.run('UPDATE menu_items SET active = 0');
-      await db.run('UPDATE menu_version SET version = version + 1 WHERE id = 1');
+      await db.run('UPDATE menu_items SET active = 0 WHERE branch_id = ${TEST_BRANCH_ID}');
+      await db.run('UPDATE branch_menu_version SET version = version + 1 WHERE branch_id = ${TEST_BRANCH_ID}');
       await db.close();
     })().catch(e => { console.error(e.message); process.exit(1); });
   `);
@@ -253,19 +255,22 @@ const stopCloud = () => { if (proc) { try { proc.kill(); } catch (e) {} proc = n
     cloudExec([
       "const db = require('./db/pg');",
       '(async () => {',
-      "  await db.run('UPDATE menu_items SET active = 1');",
-      "  await db.run('UPDATE menu_version SET version = version + 1 WHERE id = 1');",
+      // The menu is per branch now, so this test's menu belongs to its own
+      // branch and the shop's is untouched — there is nothing to "restore",
+      // only this branch's rows to remove. `deals` before `menu_items` so the
+      // deal_items / item_variants cascades fire cleanly.
+      //
       // In dependency order. The test's own heartbeat leaves a live_status row,
       // whose foreign key blocks deleting the branch — which failed silently
       // the first time and left a phantom branch in the dashboard's list.
-      "  for (const t of ['live_status','order_items','orders','shifts','expenses','staff','ingredients','sync_cursor']) {",
+      "  for (const t of ['live_status','order_items','orders','shifts','expenses','staff','ingredients','sync_cursor','deals','menu_items','branch_menu_version']) {",
       `    try { await db.run('DELETE FROM ' + t + ' WHERE branch_id = ?', [${TEST_BRANCH_ID}]); } catch (e) {}`,
       '  }',
       `  await db.run('DELETE FROM branches WHERE id = ?', [${TEST_BRANCH_ID}]);`,
       '  await db.close();',
       "})().catch(e => { console.error(e.message); process.exit(1); });",
     ].join('\n'));
-    console.log('\n(menu restored, test branch removed)');
+    console.log('\n(test branch and its menu removed)');
   } catch (e) {
     console.error('\nCOULD NOT RESTORE THE MENU:', e.message);
     console.error('Fix with: UPDATE menu_items SET active = 1;');

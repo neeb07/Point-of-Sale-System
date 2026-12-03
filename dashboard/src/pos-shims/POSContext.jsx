@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useCallback, useEffect, useState } from 'react';
-import { menuAPI } from './api';
+import { menuAPI, setMenuBranch } from './api';
 
 /**
  * `usePOS`, for the reused POS screens.
@@ -24,12 +24,16 @@ import { menuAPI } from './api';
 
 const POSContext = createContext(null);
 
-export function POSProvider({ children }) {
+export function POSProvider({ children, branchId = null }) {
   const [menuItems, setMenuItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Point the API client at the chosen branch before anything reads the menu,
+  // so getAll() below asks for the right shop. Depending on branchId re-reads
+  // whenever the Shell's picker changes it.
   const refresh = useCallback(async () => {
+    setMenuBranch(branchId);
     try {
       const rows = await menuAPI.getAll();
       setMenuItems(Array.isArray(rows) ? rows : []);
@@ -40,7 +44,7 @@ export function POSProvider({ children }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [branchId]);
 
   useEffect(() => { refresh(); }, [refresh]);
 

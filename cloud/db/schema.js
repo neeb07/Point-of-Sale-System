@@ -372,6 +372,35 @@ CREATE TABLE IF NOT EXISTS staff_version (
 );
 INSERT INTO staff_version (id, version) VALUES (1, 0) ON CONFLICT (id) DO NOTHING;
 
+-- ------------------------------------------------------- per-branch menus --
+--
+-- The menu began as one shared document: the cloud was the single writer and
+-- every till pulled the same snapshot. The owner now runs two shops with
+-- genuinely different menus, so each branch owns its own set of items and deals.
+--
+-- The change is small on the wire and invisible to the tills. A till already
+-- authenticates with its branch key (middleware/branch-auth.js), so the
+-- version/snapshot routes simply scope their answers to that branch — the till
+-- app needs no change at all and keeps pulling "its" menu.
+--
+-- item_variants and deal_items are left unscoped on purpose: each already
+-- belongs to exactly one menu_item / deal, which now carries the branch, so a
+-- second copy of the branch on the child rows would only be a thing to keep in
+-- step.
+ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS branch_id INTEGER;
+ALTER TABLE deals      ADD COLUMN IF NOT EXISTS branch_id INTEGER;
+CREATE INDEX IF NOT EXISTS idx_menu_items_branch ON menu_items(branch_id);
+CREATE INDEX IF NOT EXISTS idx_deals_branch      ON deals(branch_id);
+
+-- The menu version is now per branch: editing Lehtrar Road's menu must move only
+-- Lehtrar Road's version, so only its till re-pulls. The old single-row
+-- menu_version table is left in place (harmless) and superseded by this.
+CREATE TABLE IF NOT EXISTS branch_menu_version (
+  branch_id  INTEGER PRIMARY KEY,
+  version    INTEGER NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- ----------------------------------------------------------------- payroll --
 --
 -- Wages live only here. Nothing in this section is ever sent to a till, and no
@@ -578,9 +607,113 @@ async function applyRoleSettings(db) {
   }
 }
 
+/**
+ * Give every branch its own menu, once.
+ *
+ * Runs on every boot and is a no-op after the first: it only touches rows that
+ * have not been scoped yet, and only clones into a branch that has no menu of
+ * its own. Safe to re-run, like the DDL above.
+ *
+ * The starting point is the single shared menu the system was born with. It is
+ * handed to the lowest-numbered branch (which keeps the existing rows and their
+ * ids, so past orders and reporting that join on them keep resolving), and a
+ * fresh copy is cloned into every other branch. The two copies are identical on
+ * day one and diverge as the owner edits each independently.
+ */
+async function migratePerBranchMenu(db) {
+  const branchesRes = await db.pool.query(
+    'SELECT id FROM branches WHERE active = 1 ORDER BY id');
+  const branchIds = branchesRes.rows.map(r => r.id);
+  if (!branchIds.length) return;           // nothing paired yet
+
+  const home = branchIds[0];
+
+  // The version the tills last saw, carried forward so continuity holds.
+  const verRow = await db.pool.query('SELECT version FROM menu_version WHERE id = 1');
+  const baseVersion = verRow.rows.length ? Number(verRow.rows[0].version) : 0;
+
+  await db.tx(async (client) => {
+    // 1. Adopt the unscoped (shared) menu into the home branch, in place.
+    await client.query('UPDATE menu_items SET branch_id = $1 WHERE branch_id IS NULL', [home]);
+    await client.query('UPDATE deals      SET branch_id = $1 WHERE branch_id IS NULL', [home]);
+
+    // 2. Every active branch gets a version row, starting where the tills are.
+    for (const b of branchIds) {
+      await client.query(
+        'INSERT INTO branch_menu_version (branch_id, version) VALUES ($1, $2) ON CONFLICT (branch_id) DO NOTHING',
+        [b, baseVersion]);
+    }
+
+    // 3. Clone the home menu into any other branch that has none of its own.
+    for (const b of branchIds) {
+      if (b === home) continue;
+      const have = await client.query(
+        'SELECT 1 FROM menu_items WHERE branch_id = $1 LIMIT 1', [b]);
+      if (have.rows.length) continue;      // already cloned on an earlier boot
+
+      // menu_items -> new ids
+      const items = await client.query('SELECT * FROM menu_items WHERE branch_id = $1', [home]);
+      const itemIdMap = new Map();
+      for (const it of items.rows) {
+        const r = await client.query(`
+          INSERT INTO menu_items (name, category, price, image_url, has_variants, active, description, branch_id)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id
+        `, [it.name, it.category, it.price, it.image_url, it.has_variants, it.active, it.description, b]);
+        itemIdMap.set(it.id, r.rows[0].id);
+      }
+
+      // item_variants -> new ids, remapped onto the cloned items
+      const variantIdMap = new Map();
+      if (itemIdMap.size) {
+        const variants = await client.query(
+          'SELECT * FROM item_variants WHERE menu_item_id = ANY($1)',
+          [Array.from(itemIdMap.keys())]);
+        for (const v of variants.rows) {
+          const r = await client.query(`
+            INSERT INTO item_variants (menu_item_id, label, price, sort_order)
+            VALUES ($1,$2,$3,$4) RETURNING id
+          `, [itemIdMap.get(v.menu_item_id), v.label, v.price, v.sort_order]);
+          variantIdMap.set(v.id, r.rows[0].id);
+        }
+      }
+
+      // deals -> new ids
+      const deals = await client.query('SELECT * FROM deals WHERE branch_id = $1', [home]);
+      const dealIdMap = new Map();
+      for (const d of deals.rows) {
+        const r = await client.query(`
+          INSERT INTO deals (name, description, price, image_url, active, deal_group, branch_id)
+          VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id
+        `, [d.name, d.description, d.price, d.image_url, d.active, d.deal_group, b]);
+        dealIdMap.set(d.id, r.rows[0].id);
+      }
+
+      // deal_items -> remapped onto the cloned deals, items and variants
+      if (dealIdMap.size) {
+        const dealItems = await client.query(
+          'SELECT * FROM deal_items WHERE deal_id = ANY($1)',
+          [Array.from(dealIdMap.keys())]);
+        for (const di of dealItems.rows) {
+          await client.query(`
+            INSERT INTO deal_items (deal_id, menu_item_id, quantity, variant_id, description)
+            VALUES ($1,$2,$3,$4,$5)
+          `, [
+            dealIdMap.get(di.deal_id),
+            di.menu_item_id == null ? null : (itemIdMap.get(di.menu_item_id) ?? null),
+            di.quantity,
+            di.variant_id == null ? null : (variantIdMap.get(di.variant_id) ?? null),
+            di.description,
+          ]);
+        }
+      }
+    }
+  });
+}
+
 async function createSchema(db) {
   await db.pool.query(DDL);
   await applyRoleSettings(db);
+  await migratePerBranchMenu(db);
 }
 
-module.exports = { createSchema, applyRoleSettings, DDL };
+module.exports = { createSchema, applyRoleSettings, migratePerBranchMenu, DDL };

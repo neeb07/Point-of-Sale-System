@@ -11,7 +11,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../db/pg');
 const { requireUser } = require('../middleware/session');
-const { bumpVersion } = require('./menu');
+const { bumpVersion, menuBranchId } = require('./menu');
 
 const num = (v) => (v == null || v === '' || Number.isNaN(Number(v)) ? null : Number(v));
 const str = (v) => (v == null ? null : String(v));
@@ -34,9 +34,13 @@ async function withItems(deal) {
 
 router.get('/', requireUser, async (req, res) => {
   const includeInactive = req.query.include_inactive === '1' || req.query.include_inactive === 'true';
+  const branchId = menuBranchId(req);
+  if (!branchId) return res.status(400).json({ error: 'branch_id is required' });
   try {
     const deals = await db.q(
-      `SELECT * FROM deals ${includeInactive ? '' : 'WHERE active = 1'} ORDER BY name`);
+      `SELECT * FROM deals
+        WHERE branch_id = ? ${includeInactive ? '' : 'AND active = 1'}
+        ORDER BY name`, [branchId]);
     res.json(await Promise.all(deals.map(withItems)));
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -68,14 +72,16 @@ async function writeItems(client, dealId, items) {
 router.post('/', requireUser, async (req, res) => {
   const { name, description, price, deal_group, items, image_url } = req.body || {};
   if (!name) return res.status(400).json({ error: 'Name required' });
+  const branchId = menuBranchId(req);
+  if (!branchId) return res.status(400).json({ error: 'branch_id is required' });
   try {
     const created = await db.tx(async (client) => {
       const r = await client.query(`
-        INSERT INTO deals (name, description, price, image_url, deal_group, active)
-        VALUES ($1,$2,$3,$4,$5,1) RETURNING *
-      `, [str(name), str(description), num(price) || 0, str(image_url), str(deal_group)]);
+        INSERT INTO deals (name, description, price, image_url, deal_group, active, branch_id)
+        VALUES ($1,$2,$3,$4,$5,1,$6) RETURNING *
+      `, [str(name), str(description), num(price) || 0, str(image_url), str(deal_group), branchId]);
       await writeItems(client, r.rows[0].id, items);
-      await bumpVersion(client);
+      await bumpVersion(client, branchId);
       return r.rows[0];
     });
     res.status(201).json(created);
@@ -102,7 +108,7 @@ router.put('/:id', requireUser, async (req, res) => {
 
       if (!r.rows.length) return null;
       if (Array.isArray(items)) await writeItems(client, req.params.id, items);
-      await bumpVersion(client);
+      await bumpVersion(client, r.rows[0].branch_id);
       return r.rows[0];
     });
     if (!updated) return res.status(404).json({ error: 'Deal not found' });
@@ -117,9 +123,9 @@ router.delete('/:id', requireUser, async (req, res) => {
   try {
     const done = await db.tx(async (client) => {
       const r = await client.query(
-        'UPDATE deals SET active = 0 WHERE id = $1 RETURNING id', [req.params.id]);
+        'UPDATE deals SET active = 0 WHERE id = $1 RETURNING id, branch_id', [req.params.id]);
       if (!r.rows.length) return null;
-      await bumpVersion(client);
+      await bumpVersion(client, r.rows[0].branch_id);
       return true;
     });
     if (!done) return res.status(404).json({ error: 'Deal not found' });

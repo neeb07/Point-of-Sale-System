@@ -183,17 +183,31 @@ export const inventoryAPI = {
  * reporting joins line items back to the menu, so a hard delete would take the
  * category off every past order.
  */
+/*
+ * Which branch's menu the Menu and Deals screens are editing.
+ *
+ * The menu is per branch now, so every read and every create has to say which
+ * one. The screens themselves are the till's own, shared unchanged, so the
+ * branch is injected here rather than threaded through them — the same approach
+ * `branchOfStaff` above takes for staff. The Shell sets it from its branch
+ * picker before the screens mount. update/delete need no branch: an item or
+ * deal id already belongs to exactly one branch, and the cloud reads it back
+ * from the row.
+ */
+let currentMenuBranch = null;
+export const setMenuBranch = (id) => { currentMenuBranch = id == null ? null : Number(id); };
+
 export const menuAPI = {
-  getAll: () => request('GET', '/menu'),
-  create: (item) => request('POST', '/menu', item),
+  getAll: () => request('GET', `/menu${qs({ branch_id: currentMenuBranch })}`),
+  create: (item) => request('POST', '/menu', { ...item, branch_id: currentMenuBranch }),
   update: (id, item) => request('PUT', `/menu/${id}`, item),
   delete: (id) => request('DELETE', `/menu/${id}`),
 };
 
 export const dealsAPI = {
-  getAll: () => request('GET', '/deals'),
+  getAll: () => request('GET', `/deals${qs({ branch_id: currentMenuBranch })}`),
   getOne: (id) => request('GET', `/deals/${id}`),
-  create: (data) => request('POST', '/deals', data),
+  create: (data) => request('POST', '/deals', { ...data, branch_id: currentMenuBranch }),
   update: (id, data) => request('PUT', `/deals/${id}`, data),
   delete: (id) => request('DELETE', `/deals/${id}`),
 };
