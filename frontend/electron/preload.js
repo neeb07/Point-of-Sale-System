@@ -45,6 +45,7 @@ const INVOKE = {
   printRaw: 'blaze:print-raw',
   installUpdate: 'blaze:install-update',
   updateStatus: 'blaze:update-status',
+  appVersion: 'blaze:app-version',
 };
 
 contextBridge.exposeInMainWorld('blazePOS', {
@@ -89,4 +90,7 @@ contextBridge.exposeInMainWorld('blazePOS', {
   /** Install the downloaded update now. Refused, with the usual dialog, while a drawer is open. */
   installUpdate: () => ipcRenderer.invoke(INVOKE.installUpdate),
   updateStatus: () => ipcRenderer.invoke(INVOKE.updateStatus),
+
+  /** The running app build, e.g. "1.1.8" — shown in Settings so a till's version is verifiable at a glance. */
+  getAppVersion: () => ipcRenderer.invoke(INVOKE.appVersion),
 });

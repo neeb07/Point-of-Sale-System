@@ -126,6 +126,18 @@ export default function Settings() {
   const canEditField = (field) => isAdmin || field === 'address' || field === 'phone';
   const [activeSection, setActiveSection] = useState('restaurant');
   const [toast, setToast] = useState(null);
+
+  // The running app build, shown at the foot of the nav. Asked of the Electron
+  // shell (see electron/preload.js); null in a plain browser, where there is no
+  // shell to answer, so the line simply does not appear.
+  const [appVersion, setAppVersion] = useState(null);
+  useEffect(() => {
+    try {
+      window.blazePOS?.getAppVersion?.()
+        .then(v => setAppVersion(v))
+        .catch(() => {});
+    } catch { /* not in the Electron shell */ }
+  }, []);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
   const [profile, setProfile] = useState({
@@ -1320,6 +1332,16 @@ export default function Settings() {
                 </button>
               );
             })}
+            {/* The app build this till is running, so its version is verifiable
+                here rather than from a shortcut's date or Windows settings. */}
+            {appVersion && (
+              <div style={{
+                padding: '12px 14px 6px', marginTop: 6, borderTop: '1px solid #F3F4F6',
+                fontSize: 11, color: '#9CA3AF', fontWeight: 600,
+              }}>
+                Version {appVersion}
+              </div>
+            )}
           </nav>
           <div style={{ ...CARD_STYLE, flex: 1, padding: 28, minHeight: 500 }}>
             {/*

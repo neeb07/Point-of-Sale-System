@@ -91,6 +91,11 @@ if (!gotTheLock) {
       ELECTRON_RUN_AS_NODE: '1',
       POS_USER_DATA_PATH: app.getPath('userData'),
       PORT: '3001',
+      // So the backend can report which app build this till is running, in every
+      // heartbeat — the dashboard then shows it, and "did the update apply?"
+      // stops being a guess. The backend has its own package.json, so it cannot
+      // read the shell's version itself.
+      BLAZE_APP_VERSION: app.getVersion(),
     };
 
     try {
@@ -396,6 +401,10 @@ if (!gotTheLock) {
   });
 
   ipcMain.handle('blaze:update-status', () => require('./updater').status());
+
+  // The running app version, so the till can show it (Settings) and a manager
+  // can read off which build a machine is on without opening Windows settings.
+  ipcMain.handle('blaze:app-version', () => app.getVersion());
 
   ipcMain.handle('blaze:list-printers', async (event) => {
     try {

@@ -82,6 +82,10 @@ function buildSnapshot() {
       .toISOString().replace('T', ' ').slice(0, 19),
     sent_at_ms: nowMs,
     agent_started_ms: state.startedMs,
+    // Which app build this till is running, set by the Electron shell when it
+    // spawns this backend (see frontend/electron/main.js). Null when the backend
+    // runs on its own — in a test, or in dev started outside the shell.
+    app_version: process.env.BLAZE_APP_VERSION || null,
     // Tells the cloud which menu this till is selling from, so a branch running
     // an old one is visible on the dashboard rather than a silent surprise.
     menu_version: menuPull.localVersion(),

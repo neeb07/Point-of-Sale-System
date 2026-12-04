@@ -401,6 +401,11 @@ CREATE TABLE IF NOT EXISTS branch_menu_version (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- The app build each till is running, reported in its heartbeat so the dashboard
+-- can show it. A till that was accidentally downgraded is then visible at a
+-- glance rather than discovered from a missing button.
+ALTER TABLE live_status ADD COLUMN IF NOT EXISTS app_version TEXT;
+
 -- ----------------------------------------------------------------- payroll --
 --
 -- Wages live only here. Nothing in this section is ever sent to a till, and no

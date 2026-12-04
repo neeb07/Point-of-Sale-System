@@ -76,9 +76,10 @@ router.post('/heartbeat', requireBranch, async (req, res) => {
         total_orders, total_revenue, cash_revenue, non_cash_revenue,
         drawer_expenses, expense_count, expected_cash,
         expenses_today_total, expenses_today_count, menu_version,
-        payload, till_sent_ms, server_received_ms, clock_skew_ms, agent_started_ms
+        payload, till_sent_ms, server_received_ms, clock_skew_ms, agent_started_ms,
+        app_version
       ) VALUES (
-        $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21
+        $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22
       )
       ON CONFLICT (branch_id) DO UPDATE SET
         state                = EXCLUDED.state,
@@ -100,7 +101,8 @@ router.post('/heartbeat', requireBranch, async (req, res) => {
         till_sent_ms         = EXCLUDED.till_sent_ms,
         server_received_ms   = EXCLUDED.server_received_ms,
         clock_skew_ms        = EXCLUDED.clock_skew_ms,
-        agent_started_ms     = EXCLUDED.agent_started_ms
+        agent_started_ms     = EXCLUDED.agent_started_ms,
+        app_version          = EXCLUDED.app_version
     `, [
       req.branch.id,
       // An explicit state, so the dashboard never has to infer "closed" from a
@@ -127,6 +129,7 @@ router.post('/heartbeat', requireBranch, async (req, res) => {
       receivedMs,
       sentMs != null ? receivedMs - sentMs : null,
       num(body.agent_started_ms),
+      body.app_version ? String(body.app_version) : null,
     ]);
 
     // The response doubles as the downlink: the till compares menu_version to
@@ -186,6 +189,7 @@ router.get('/', requireUser, async (req, res) => {
         l.expenses_today_total,
         l.expenses_today_count,
         l.menu_version,
+        l.app_version,
         l.till_sent_ms,
         l.server_received_ms,
         l.clock_skew_ms,
@@ -214,6 +218,7 @@ router.get('/', requireUser, async (req, res) => {
           // skewed clock corrupts every order's timestamp, not just this view.
           clock_skew_ms: row.clock_skew_ms == null ? null : Number(row.clock_skew_ms),
           state: row.state || null,
+          app_version: row.app_version || null,
           shift: row.shift_local_id == null ? null : {
             local_id: row.shift_local_id,
             staff_name: row.staff_name,

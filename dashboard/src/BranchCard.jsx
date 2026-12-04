@@ -66,6 +66,19 @@ export default function BranchCard({ branch, serverTimeMs }) {
           <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#111827' }}>
             {branch.branch_name}
           </h2>
+          {/* The app build this till last reported. Makes an accidental
+              downgrade visible here instead of discovered from a missing
+              button. Absent for a till that has not reported since this was
+              added. */}
+          {branch.app_version && (
+            <span style={{
+              fontSize: 11, fontWeight: 600, color: '#6B7280',
+              background: '#F3F4F6', border: '1px solid #E5E7EB',
+              padding: '2px 7px', borderRadius: 999, whiteSpace: 'nowrap',
+            }}>
+              v{branch.app_version}
+            </span>
+          )}
         </div>
         <span style={{
           fontSize: 12, fontWeight: 600, color: tone.dot,
