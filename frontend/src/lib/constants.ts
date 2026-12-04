@@ -12,6 +12,7 @@ export const DEAL_GROUPS = [
   'Zinger Deals',
   'Platter Deals',
   'Birthday Deal',
+  'Special Deals',
 ] as const;
 
 /** Deal group list including the "show everything" pseudo-tab. */

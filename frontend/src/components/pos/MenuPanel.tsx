@@ -60,29 +60,41 @@ function getFoodImage(name: string): string {
 }
 
 /**
- * The category a customer picks a pizza flavour from.
+ * Deal lines where the customer picks the flavour at the till.
  *
- * Deals were built against the old `Pizza` category, whose 35 items have since
- * been retired; the seven live flavours sit in `Regular Pizza`. A deal slot is
- * therefore recognised by *any* pizza category, but the flavours offered are
- * always and only the regular ones — the deal price is set for a regular
- * pizza, so letting a speciality be chosen would sell it below cost.
+ * A deal says "a Blaze Special pizza" or "a pasta"; which flavour is decided
+ * when the order is rung up, not when the deal is built. These are the
+ * categories where that choice applies — every pizza line (the regular pizzas,
+ * the speciality Blaze Special line, and the stuffed-crust line) and the pastas.
+ *
+ * Each slot offers the flavours of its *own* category, so a Blaze Special line
+ * offers Blaze Special flavours and a pasta line offers pastas. The deal's
+ * price is unchanged by the choice, so the size the deal line fixes (Small,
+ * Medium, F1 …) is what the deal is priced for — the flavour is free to vary
+ * within that size.
+ *
+ * Recognised by category name rather than a flag on the line, so a deal built
+ * on the dashboard needs nothing special: pointing a line at a pizza or a pasta
+ * is enough. "Stuff Crust" is caught by /crust/, "Regular Pizza" by /pizza/,
+ * and "Blaze Special" — which names neither — is listed explicitly.
  */
-const FLAVOUR_CATEGORY = 'Regular Pizza';
-const isPizzaLine = (category?: string) => !!category && category.includes('Pizza');
+const isFlavourCategory = (category?: string) =>
+  !!category && (/pizza|crust/i.test(category) || category === 'Blaze Special' || category === 'Pasta');
 
 /**
- * One entry per pizza the deal actually includes.
+ * One entry per item the customer chooses a flavour for.
  *
  * A line for two pizzas becomes two slots, because a customer buying a
  * two-pizza deal will usually want two different flavours — collapsing them
- * into one choice is the commonest way to get this wrong.
+ * into one choice is the commonest way to get this wrong. Each slot carries its
+ * own category, so the picker can offer the right flavours, and the size the
+ * deal fixed for it.
  */
-function pizzaSlots(deal: Deal): { key: string; size: string | null }[] {
-  const slots: { key: string; size: string | null }[] = [];
-  (deal.items || []).filter(i => isPizzaLine(i.category)).forEach((line, li) => {
+function flavourSlots(deal: Deal): { key: string; size: string | null; category: string }[] {
+  const slots: { key: string; size: string | null; category: string }[] = [];
+  (deal.items || []).filter(i => isFlavourCategory(i.category)).forEach((line, li) => {
     for (let n = 0; n < Math.max(1, line.quantity || 1); n++) {
-      slots.push({ key: `${li}-${n}`, size: line.variant_label || null });
+      slots.push({ key: `${li}-${n}`, size: line.variant_label || null, category: line.category });
     }
   });
   return slots;
@@ -267,10 +279,10 @@ export default function MenuPanel({ onAddToCart, search }: MenuPanelProps) {
       >
         {showDeals && filteredDeals.map(deal => (
           <DealCard key={deal.id} deal={deal} onAdd={() => {
-            // A deal containing a pizza cannot go to the kitchen without a
-            // flavour, so ask before it reaches the cart rather than leaving
-            // the cashier to remember.
-            if (pizzaSlots(deal).length > 0) {
+            // A deal containing a pizza or pasta cannot go to the kitchen
+            // without a flavour, so ask before it reaches the cart rather than
+            // leaving the cashier to remember.
+            if (flavourSlots(deal).length > 0) {
               setFlavourDeal(deal);
               setFlavourChoices({});
             } else {
@@ -299,10 +311,7 @@ export default function MenuPanel({ onAddToCart, search }: MenuPanelProps) {
         ticket, so the flavour survives a reprint.
       */}
       {flavourDeal && (() => {
-        const slots = pizzaSlots(flavourDeal);
-        const flavours = menuItems.filter(
-          (m: MenuItem) => m.category === FLAVOUR_CATEGORY
-        );
+        const slots = flavourSlots(flavourDeal);
         const allChosen = slots.every(sl => flavourChoices[sl.key]);
 
         const confirm = () => {
@@ -341,8 +350,8 @@ export default function MenuPanel({ onAddToCart, search }: MenuPanelProps) {
                   </h3>
                   <p style={{ margin: '4px 0 0', fontSize: 13, color: '#6B6B63' }}>
                     {slots.length === 1
-                      ? 'Choose the pizza flavour'
-                      : `Choose a flavour for each of the ${slots.length} pizzas`}
+                      ? 'Choose the flavour'
+                      : `Choose a flavour for each of the ${slots.length} items`}
                   </p>
                 </div>
                 <button
@@ -353,19 +362,24 @@ export default function MenuPanel({ onAddToCart, search }: MenuPanelProps) {
                 </button>
               </div>
 
-              {flavours.length === 0 && (
-                <p style={{ fontSize: 13, color: '#DC2626', margin: 0 }}>
-                  No {FLAVOUR_CATEGORY} flavours are on the menu, so none can be chosen.
-                </p>
-              )}
-
-              {slots.map((slot, idx) => (
+              {slots.map((slot, idx) => {
+                // Each slot offers the flavours of its own category — Blaze
+                // Special for a Blaze Special line, pastas for a pasta line.
+                const slotFlavours = menuItems.filter(
+                  (m: MenuItem) => m.category === slot.category
+                );
+                return (
                 <div key={slot.key}>
                   <p style={{ fontSize: 13, fontWeight: 600, color: '#374151', margin: '0 0 8px' }}>
-                    Pizza {slots.length > 1 ? idx + 1 : ''}{slot.size ? ` — ${slot.size}` : ''}
+                    {slot.category}{slots.length > 1 ? ` ${idx + 1}` : ''}{slot.size ? ` — ${slot.size}` : ''}
                   </p>
+                  {slotFlavours.length === 0 ? (
+                    <p style={{ fontSize: 13, color: '#DC2626', margin: 0 }}>
+                      No {slot.category} flavours are on the menu, so none can be chosen.
+                    </p>
+                  ) : (
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
-                    {flavours.map((f: MenuItem) => {
+                    {slotFlavours.map((f: MenuItem) => {
                       const picked = flavourChoices[slot.key] === f.name;
                       return (
                         <button
@@ -385,8 +399,10 @@ export default function MenuPanel({ onAddToCart, search }: MenuPanelProps) {
                       );
                     })}
                   </div>
+                  )}
                 </div>
-              ))}
+                );
+              })}
 
               <button
                 onClick={confirm}
