@@ -4,6 +4,7 @@ const db = require('../db/database');
 
 const { isAdminRole } = require('../middleware/auth');
 const { localToday } = require('../db/local-date');
+const { dealComponentRows } = require('../lib/deal-contents');
 
 /**
  * Narrow a report to what the caller is entitled to, and to what they asked for.
@@ -199,28 +200,57 @@ router.get('/top-items', (req, res) => {
   const { from, to } = getDateRange(req);
   const scope = scopeOrders(req, 'o');
   try {
-    const items = db.prepare(`
-      SELECT
-        oi.name,
-        SUM(oi.quantity) as total_qty,
-        SUM(oi.price * oi.quantity) as total_revenue,
-        COUNT(DISTINCT oi.order_id) as order_count
+    // Every sold line in range — direct items and deal lines alike. Deals are
+    // exploded into their contents below so a burger sold inside a deal counts
+    // toward that burger, which is what the owner asked for. The money is left
+    // on the line that actually carried it: a deal's price stays on the deal's
+    // own row, and its contents contribute *quantity only*, never a slice of
+    // invented revenue. So an item sold only inside deals shows a sold count
+    // with no revenue of its own, which is the honest figure.
+    const rows = db.prepare(`
+      SELECT oi.name, oi.price, oi.quantity, oi.order_id, oi.is_deal, oi.menu_item_id
       FROM order_items oi
       JOIN orders o ON oi.order_id = o.id
       WHERE DATE(o.created_at) BETWEEN DATE(?) AND DATE(?)
       AND o.status != 'voided'${scope.sql}
-      GROUP BY oi.name
-      -- Tie-broken deliberately. Ordering by total_qty alone means items that sold
-      -- the same number of units come back in whatever order the engine
-      -- happens to produce, so the tenth row — and therefore every
-      -- percentage, which is computed against the ten — could change between
-      -- runs for no reason at all.
-      ORDER BY total_qty DESC, total_revenue DESC, oi.name ASC
-      LIMIT 10
     `).all(from, to, ...scope.params);
 
-    const totalRevenue = items.reduce((s, i) => s + i.total_revenue, 0);
-    const result = items.map(i => ({
+    const agg = new Map(); // name -> { name, total_qty, total_revenue, orders:Set }
+    const bump = (name, qty, revenue, orderId) => {
+      let e = agg.get(name);
+      if (!e) { e = { name, total_qty: 0, total_revenue: 0, orders: new Set() }; agg.set(name, e); }
+      e.total_qty += qty;
+      e.total_revenue += revenue;
+      e.orders.add(orderId);
+    };
+
+    for (const r of rows) {
+      const qty = Number(r.quantity) || 0;
+      // The line as sold: the deal keeps its own row and all of its money.
+      bump(r.name, qty, (Number(r.price) || 0) * qty, r.order_id);
+      // ...and a deal's contents add their quantity to the matching items.
+      if (r.is_deal === 1) {
+        for (const c of dealComponentRows(r.menu_item_id, r.name)) {
+          bump(c.name, (Number(c.quantity) || 0) * qty, 0, r.order_id);
+        }
+      }
+    }
+
+    const ranked = [...agg.values()]
+      .map(e => ({ name: e.name, total_qty: e.total_qty, total_revenue: e.total_revenue, order_count: e.orders.size }))
+      // Tie-broken deliberately. Ordering by total_qty alone means items that
+      // sold the same number of units come back in whatever order the engine
+      // happens to produce, so the tenth row — and therefore every percentage,
+      // which is computed against the ten — could change between runs for no
+      // reason at all.
+      .sort((a, b) =>
+        b.total_qty - a.total_qty ||
+        b.total_revenue - a.total_revenue ||
+        a.name.localeCompare(b.name))
+      .slice(0, 10);
+
+    const totalRevenue = ranked.reduce((s, i) => s + i.total_revenue, 0);
+    const result = ranked.map(i => ({
       ...i,
       percentage: totalRevenue > 0 ? ((i.total_revenue / totalRevenue) * 100).toFixed(1) : 0
     }));
@@ -242,23 +272,46 @@ router.get('/by-category', (req, res) => {
     // Deals are now grouped under their own bucket, and the join is a LEFT
     // JOIN so an item deleted from the menu after the sale still appears
     // rather than dropping out of the report entirely.
+    // Two sources, summed by category:
+    //   1. Every sold line — a deal's price lands in the 'Deals' bucket, a
+    //      plain item's in its own category.
+    //   2. Each deal's contents — their quantity is added to their real
+    //      category, with no revenue, since the deal's money is already
+    //      counted once under 'Deals'. A deal's pizza contents stay in the
+    //      pizza category whatever flavour was picked, so this needs no
+    //      flavour parsing — the item's category is enough.
     const data = db.prepare(`
-      SELECT
-        CASE
-          WHEN oi.is_deal = 1 THEN 'Deals'
-          ELSE COALESCE(m.category, 'Uncategorized')
-        END AS category,
-        SUM(oi.quantity) as total_qty,
-        SUM(oi.price * oi.quantity) as total_revenue
-      FROM order_items oi
-      JOIN orders o ON oi.order_id = o.id
-      LEFT JOIN menu_items m ON oi.menu_item_id = m.id AND oi.is_deal = 0
-      LEFT JOIN branches br ON br.id = o.branch_id
-      WHERE DATE(o.created_at) BETWEEN DATE(?) AND DATE(?)
-      AND o.status != 'voided'${scope.sql}
+      SELECT category, SUM(total_qty) AS total_qty, SUM(total_revenue) AS total_revenue FROM (
+        SELECT
+          CASE
+            WHEN oi.is_deal = 1 THEN 'Deals'
+            ELSE COALESCE(m.category, 'Uncategorized')
+          END AS category,
+          oi.quantity AS total_qty,
+          oi.price * oi.quantity AS total_revenue
+        FROM order_items oi
+        JOIN orders o ON oi.order_id = o.id
+        LEFT JOIN menu_items m ON oi.menu_item_id = m.id AND oi.is_deal = 0
+        WHERE DATE(o.created_at) BETWEEN DATE(?) AND DATE(?)
+        AND o.status != 'voided'${scope.sql}
+
+        UNION ALL
+
+        SELECT
+          COALESCE(cm.category, 'Uncategorized') AS category,
+          oi.quantity * di.quantity AS total_qty,
+          0 AS total_revenue
+        FROM order_items oi
+        JOIN orders o ON oi.order_id = o.id
+        JOIN deal_items di ON di.deal_id = oi.menu_item_id
+        JOIN menu_items cm ON cm.id = di.menu_item_id
+        WHERE oi.is_deal = 1
+        AND DATE(o.created_at) BETWEEN DATE(?) AND DATE(?)
+        AND o.status != 'voided'${scope.sql}
+      )
       GROUP BY category
       ORDER BY total_revenue DESC
-    `).all(from, to, ...scope.params);
+    `).all(from, to, ...scope.params, from, to, ...scope.params);
 
     const totalRevenue = data.reduce((s, i) => s + i.total_revenue, 0);
     const result = data.map(i => ({
@@ -402,6 +455,11 @@ router.get('/detailed', (req, res) => {
  * falls back to 'Deal / Removed Item' when the id does not resolve, which is
  * the case for deals (they record the deal's id, not a menu item's) and for
  * items deleted from the menu after the sale.
+ *
+ * A deal is followed by its contents, one nested "↳" row each, so the burger
+ * inside a deal appears in the item list. Those rows carry quantity but no
+ * money — the deal's own row above them already holds the price — so the
+ * column totals still add up to the real takings.
  */
 router.get('/line-items', (req, res) => {
   const { from, to } = getDateRange(req);
@@ -420,6 +478,8 @@ router.get('/line-items', (req, res) => {
         o.status,
         br.name         AS branch_name,
         oi.name         AS item_name,
+        oi.is_deal,
+        oi.menu_item_id,
         CASE
           WHEN oi.is_deal = 1 THEN 'Deals'
           ELSE COALESCE(m.category, 'Removed Item')
@@ -436,7 +496,32 @@ router.get('/line-items', (req, res) => {
       ORDER BY o.created_at ASC, oi.id ASC
     `).all(from, to, ...scope.params);
 
-    res.json(rows);
+    const out = [];
+    for (const r of rows) {
+      const { is_deal, menu_item_id, ...row } = r;
+      out.push(row);
+      if (is_deal === 1) {
+        for (const c of dealComponentRows(menu_item_id, r.item_name)) {
+          out.push({
+            order_id: r.order_id,
+            created_at: r.created_at,
+            cashier_name: r.cashier_name,
+            order_type: r.order_type,
+            table_number: r.table_number,
+            payment_method: r.payment_method,
+            status: r.status,
+            branch_name: r.branch_name,
+            item_name: `↳ ${c.name}`,
+            category: c.category,
+            quantity: (Number(c.quantity) || 0) * (Number(r.quantity) || 0),
+            unit_price: 0,
+            line_total: 0,
+          });
+        }
+      }
+    }
+
+    res.json(out);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
