@@ -480,8 +480,13 @@ router.get('/detailed', requireUser, async (req, res) => {
         -- than in the browser so the dashboard, the till's Orders screen and
         -- the printed receipt cannot drift apart: one format, one place.
         -- Falls back to the bare number for a branch with no code set.
+        -- GREATEST(3, length) is load-bearing: plain LPAD(x, 3, '0') TRUNCATES
+        -- when the number has grown past three digits, so order 2956 printed as
+        -- E-18-295 on the dashboard. The till pads with padStart, which only
+        -- ever adds zeros; this mirrors it — pad the short ones, let the long
+        -- ones grow — so the two never disagree.
         CASE WHEN COALESCE(br.code, '') = '' THEN o.local_id::text
-             ELSE br.code || '-' || LPAD(o.local_id::text, 3, '0') END AS order_no,
+             ELSE br.code || '-' || LPAD(o.local_id::text, GREATEST(3, LENGTH(o.local_id::text)), '0') END AS order_no,
         COALESCE(SUM(oi.price * oi.quantity)::float8, 0) AS subtotal,
         COALESCE(SUM(oi.quantity)::int, 0)            AS total_qty,
         COUNT(oi.id)::int                             AS line_count,

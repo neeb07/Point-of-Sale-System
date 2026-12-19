@@ -95,7 +95,7 @@ export default function OrdersScreen() {
   );
 
   const term = search.trim().toLowerCase();
-  const visible = term
+  const matched = term
     ? orders.filter(o =>
         String(o.id).includes(term) ||
         String(o.order_no || '').toLowerCase().includes(term) ||
@@ -104,6 +104,13 @@ export default function OrdersScreen() {
         String(o.customer_phone || '').includes(term) ||
         String(o.items || '').toLowerCase().includes(term))
     : orders;
+
+  // Most recent first. The API returns the period oldest-first; without this the
+  // list led with the start of the period and — since only the first 300 render
+  // — the newest orders were the ones hidden, the opposite of what's wanted.
+  const visible = matched
+    .slice()
+    .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
 
   const takings = visible
     .filter(o => o.status !== 'voided')
