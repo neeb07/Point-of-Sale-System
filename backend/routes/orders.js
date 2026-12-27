@@ -25,6 +25,18 @@ const { formatOrderNo } = require('../db/order-no');
  * the sales report would be a bug waiting to happen.
  */
 const { dealContents, withDealContents } = require('../lib/deal-contents');
+const stock = require('../lib/stock');
+
+/**
+ * Who to credit a stock movement to.
+ *
+ * Read from the session rather than the request body: the ledger's whole
+ * value is that it cannot be told a convenient story about who did what.
+ */
+const whoFrom = (req) => ({
+  staffId: (req && req.user && req.user.staffId) || null,
+  name: (req && req.user && req.user.name) || null,
+});
 
 const VALID_PAYMENTS = ['Cash', 'Card', 'Online'];
 /** Where the food goes. Anything else is filed as dine-in rather than refused. */
@@ -201,30 +213,17 @@ function commitOrder(body, req, p, branchId) {
     const insertItem = db.prepare(
       'INSERT INTO order_items (order_id, menu_item_id, name, price, quantity, is_deal, variant_id) VALUES (?, ?, ?, ?, ?, ?, ?)'
     );
-    const getRecipe = db.prepare(
-      'SELECT id FROM recipes WHERE menu_item_id = ? AND (variant_id = ? OR variant_id IS NULL)'
-    );
-    const getRecipeIngredients = db.prepare(
-      'SELECT ingredient_id, quantity_required FROM recipe_ingredients WHERE recipe_id = ?'
-    );
-    const deductStock = db.prepare('UPDATE ingredients SET stock = stock - ? WHERE id = ?');
-
     p.items.forEach(item => {
       insertItem.run(orderId, item.id, item.name, item.price, item.quantity, item.is_deal ? 1 : 0, item.variant_id || null);
-
-      // --- INVENTORY DEDUCTION ---
-      // Deal deduction is intentionally deferred: deals are not exploded into
-      // their component items for stock purposes. They are treated like items
-      // with no recipe.
-      if (item.is_deal) return;
-
-      const recipeRow = getRecipe.get(item.id, item.variant_id || null);
-      if (recipeRow) {
-        getRecipeIngredients.all(recipeRow.id).forEach(ing => {
-          deductStock.run(ing.quantity_required * item.quantity, ing.ingredient_id);
-        });
-      }
     });
+
+    // --- INVENTORY DEDUCTION ---
+    // One call, because the engine owns the rules: it resolves the recipe for
+    // the exact size sold, explodes a deal into the items the kitchen actually
+    // made, totals each ingredient once across the whole order, and writes a
+    // ledger row for every movement. Deals used to be skipped here, so a day's
+    // deal sales left no mark on stock at all.
+    stock.consumeForOrder(orderId, p.items, whoFrom(req));
 
     return orderId;
   });
@@ -590,30 +589,14 @@ const voidOrder = (req, res) => {
 
     const doVoid = db.transaction(() => {
       const items = db.prepare(
-        'SELECT menu_item_id, quantity, is_deal, variant_id FROM order_items WHERE order_id = ?'
+        'SELECT menu_item_id, name, quantity, is_deal, variant_id FROM order_items WHERE order_id = ?'
       ).all(order.id);
 
-      // Same lookup the sale used, so the restore mirrors the deduction
-      // exactly — including variant-specific recipes.
-      const getRecipe = db.prepare(
-        'SELECT id FROM recipes WHERE menu_item_id = ? AND (variant_id = ? OR variant_id IS NULL)'
-      );
-      const getRecipeIngredients = db.prepare(
-        'SELECT ingredient_id, quantity_required FROM recipe_ingredients WHERE recipe_id = ?'
-      );
-      const restoreStock = db.prepare(
-        'UPDATE ingredients SET stock = stock + ? WHERE id = ?'
-      );
-
-      items.forEach(item => {
-        // Deals never deducted stock on the way in, so they must not add it back.
-        if (item.is_deal) return;
-        const recipeRow = getRecipe.get(item.menu_item_id, item.variant_id || null);
-        if (!recipeRow) return;
-        getRecipeIngredients.all(recipeRow.id).forEach(ing => {
-          restoreStock.run(ing.quantity_required * item.quantity, ing.ingredient_id);
-        });
-      });
+      // The same engine call the sale used, with the sign flipped, so the
+      // restore mirrors the deduction exactly — variant-specific recipes and
+      // the contents of deals included. Anything the sale took out comes
+      // back; anything it did not, does not.
+      stock.restoreForOrder(order.id, items, whoFrom(req));
 
       // Record who voided it. The name comes from the session, not the
       // request body, so it cannot be spoofed by the caller.

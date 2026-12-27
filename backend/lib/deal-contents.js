@@ -18,7 +18,8 @@ const db = require('../db/database');
  */
 
 const dealContentsStmt = db.prepare(`
-  SELECT di.quantity, mi.name, mi.category, iv.label AS variant_label
+  SELECT di.quantity, di.menu_item_id, di.variant_id,
+         mi.name, mi.category, iv.label AS variant_label
     FROM deal_items di
     LEFT JOIN menu_items    mi ON mi.id = di.menu_item_id
     LEFT JOIN item_variants iv ON iv.id = di.variant_id
@@ -27,6 +28,22 @@ const dealContentsStmt = db.prepare(`
 `);
 const dealNameStmt = db.prepare('SELECT name FROM deals WHERE id = ?');
 const isPizzaLine = (category) => /pizza/i.test(String(category || ''));
+
+/*
+ * A chosen flavour is a menu item in its own right, so for stock it has to be
+ * resolved back to an id: the deal line names a placeholder pizza for pricing,
+ * but the kitchen made the one the customer picked, and that is the recipe
+ * whose ingredients left the store. The size comes from the deal, so the
+ * chosen item's variant of the SAME label is used rather than the
+ * placeholder's -- a variant id belongs to one menu item and means nothing
+ * against another.
+ */
+const itemByNameStmt = db.prepare(
+  'SELECT id FROM menu_items WHERE name = ? AND category = ?'
+);
+const variantByLabelStmt = db.prepare(
+  'SELECT id FROM item_variants WHERE menu_item_id = ? AND label = ?'
+);
 
 /**
  * The flavours chosen for a deal's pizzas, read back from the order line.
@@ -63,14 +80,34 @@ function explode(dealId, lineName) {
     const qty = Number(r.quantity) || 1;
     const size = r.variant_label ? ` (${r.variant_label})` : '';
     const category = r.category || 'Uncategorized';
-    if (!isPizzaLine(r.category)) return [{ name: (r.name || 'Item') + size, quantity: qty, category }];
+    const base = { category, menu_item_id: r.menu_item_id, variant_id: r.variant_id };
+    if (!isPizzaLine(r.category)) {
+      return [{ ...base, name: (r.name || 'Item') + size, quantity: qty }];
+    }
     // One entry per pizza, each with the flavour picked for that slot; a
     // slot with no choice recorded is a pizza of that size, not the
     // placeholder the deal was priced against.
     const out = [];
     for (let n = 0; n < qty; n++) {
       const flavour = flavours[slot++];
-      out.push({ name: (flavour || 'Pizza') + size, quantity: 1, category });
+      let itemId = r.menu_item_id;
+      let variantId = r.variant_id;
+      if (flavour && r.category) {
+        const chosen = itemByNameStmt.get(flavour, r.category);
+        if (chosen) {
+          itemId = chosen.id;
+          // Same size, but that size as it exists on the chosen pizza.
+          const v = r.variant_label ? variantByLabelStmt.get(chosen.id, r.variant_label) : null;
+          variantId = v ? v.id : null;
+        }
+      }
+      out.push({
+        ...base,
+        menu_item_id: itemId,
+        variant_id: variantId,
+        name: (flavour || 'Pizza') + size,
+        quantity: 1,
+      });
     }
     return out;
   });
@@ -86,6 +123,28 @@ function dealContents(dealId, lineName) {
 /** The reports view: the same contents, each tagged with its menu category. */
 function dealComponentRows(dealId, lineName) {
   try { return explode(dealId, lineName); } catch (e) { return []; }
+}
+
+/**
+ * The stock view: which menu items a sold deal actually puts through the
+ * kitchen, as `[{ menu_item_id, variant_id, quantity }]`.
+ *
+ * This is what lets a deal deduct ingredients. A deal is one line on the
+ * order with its own id, and that id has no recipe -- so for years a deal
+ * sold nothing out of the store. Exploding it here means the pizza inside a
+ * deal costs the same dough and cheese as the pizza sold on its own, which is
+ * the only way the stock count can be right on a day with deals.
+ *
+ * Entries with no resolvable menu item are dropped rather than guessed at.
+ */
+function dealStockUnits(dealId, lineName) {
+  try {
+    return explode(dealId, lineName)
+      .filter((c) => c.menu_item_id != null)
+      .map(({ menu_item_id, variant_id, quantity }) => ({
+        menu_item_id, variant_id, quantity,
+      }));
+  } catch (e) { return []; }
 }
 
 /**
@@ -106,4 +165,7 @@ function withDealContents(items) {
   });
 }
 
-module.exports = { dealContents, dealComponentRows, withDealContents, chosenFlavours, isPizzaLine };
+module.exports = {
+  dealContents, dealComponentRows, dealStockUnits,
+  withDealContents, chosenFlavours, isPizzaLine,
+};

@@ -143,9 +143,21 @@ router.post('/restore', (req, res) => {
  * overwrite the first on the dashboard. A fresh install starts at 001; a
  * reset continues.
  */
-const CLEARED = ['order_items', 'orders', 'held_orders', 'shifts', 'expenses', 'customers'];
+/*
+ * The stock ledger and the production log go with the orders: they are the
+ * record of what was cooked and sold, and leaving them behind would have the
+ * new first day opening with last month's movements under it.
+ *
+ * Current stock levels are NOT reset. They are what is physically on the
+ * shelf, which a reset does not change — so the ledger simply restarts from
+ * the quantities on hand, exactly as a fresh install does once opening stock
+ * is entered. Recipes, prep recipes and ingredients are set-up and stay.
+ */
+const CLEARED = ['order_items', 'orders', 'held_orders', 'shifts', 'expenses', 'customers',
+                 'stock_moves', 'prep_batches'];
 const KEPT = ['menu_items', 'item_variants', 'deals', 'deal_items', 'ingredients', 'recipes',
-              'recipe_ingredients', 'staff', 'settings', 'branches'];
+              'recipe_ingredients', 'prep_recipes', 'prep_recipe_ingredients',
+              'staff', 'settings', 'branches'];
 
 router.post('/reset', async (req, res) => {
   const bcrypt = require('bcryptjs');

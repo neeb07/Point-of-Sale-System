@@ -602,6 +602,109 @@ if (dealsCount.count === 0) {
 }
 
 
+/* =========================================================================
+ * The recipe engine: prepared items, batches, and a stock ledger.
+ *
+ * The shop does not sell flour; it sells a pizza. In between sits a thing the
+ * kitchen makes in bulk once a day — dough, chicken tikka, burger sauce — and
+ * which is then eaten by sales all day long. Without that middle layer a
+ * recipe has to list flour and yeast against every pizza size, which is both
+ * wrong (the dough was made yesterday) and unmaintainable.
+ *
+ * The trick that keeps this small: **a prepared item is just an ingredient**,
+ * flagged with is_prepared. Dough has a name, a unit and a stock level like
+ * any other ingredient. That means the sale path needs no new concept at all —
+ * a pizza's recipe simply names "Dough (prepared)" the way it names cheese,
+ * and the existing deduction works unchanged. The only genuinely new thing is
+ * how prepared stock gets *created*, which is what prep_recipes and
+ * prep_batches are for.
+ *
+ * Yield is recorded per batch rather than computed from the inputs, because
+ * cooking loses weight: 20 kg of raw chicken does not become 20 kg of tikka.
+ * Summing the inputs would quietly overstate prepared stock on every batch,
+ * and the error compounds. So output_quantity is a measured number the kitchen
+ * gives us, and the batch record keeps what was actually produced.
+ *
+ * stock_moves is the ledger. Every single change to a stock level is written
+ * there with its reason and what caused it. It is the difference between
+ * "the count is wrong" and "the count is wrong because order 412 took 450 g
+ * of dough at 19:04" — without it, a drifting inventory is unauditable, and a
+ * drifting inventory is the normal state of a busy kitchen.
+ */
+db.exec(`
+  CREATE TABLE IF NOT EXISTS prep_recipes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    -- The client's own code from their sheet (PR-01 ...), kept so their paper
+    -- and this table can be checked against each other.
+    code TEXT DEFAULT NULL,
+    name TEXT NOT NULL,
+    -- The prepared ingredient one batch produces.
+    output_ingredient_id INTEGER NOT NULL,
+    -- Measured yield of ONE batch, in the output ingredient's unit. Not the
+    -- sum of the inputs -- see the note above.
+    output_quantity REAL NOT NULL,
+    notes TEXT DEFAULT NULL,
+    active INTEGER DEFAULT 1,
+    created_at DATETIME DEFAULT (datetime('now', 'localtime')),
+    FOREIGN KEY (output_ingredient_id) REFERENCES ingredients(id) ON DELETE CASCADE
+  );
+
+  CREATE TABLE IF NOT EXISTS prep_recipe_ingredients (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    prep_recipe_id INTEGER NOT NULL,
+    ingredient_id INTEGER NOT NULL,
+    quantity_required REAL NOT NULL,
+    FOREIGN KEY (prep_recipe_id) REFERENCES prep_recipes(id) ON DELETE CASCADE,
+    FOREIGN KEY (ingredient_id) REFERENCES ingredients(id) ON DELETE CASCADE
+  );
+
+  -- One row each time the kitchen says "we made this". Kept as history rather
+  -- than only adjusting stock, so a day's production can be reviewed and a
+  -- mistaken entry can be traced back through the ledger.
+  CREATE TABLE IF NOT EXISTS prep_batches (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    prep_recipe_id INTEGER NOT NULL,
+    batches REAL NOT NULL DEFAULT 1,
+    output_quantity REAL NOT NULL,
+    staff_id INTEGER DEFAULT NULL,
+    staff_name TEXT DEFAULT NULL,
+    note TEXT DEFAULT NULL,
+    created_at DATETIME DEFAULT (datetime('now', 'localtime')),
+    FOREIGN KEY (prep_recipe_id) REFERENCES prep_recipes(id)
+  );
+
+  -- Every movement of every ingredient, in or out, with its cause.
+  CREATE TABLE IF NOT EXISTS stock_moves (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ingredient_id INTEGER NOT NULL,
+    -- Negative leaves the store, positive enters it.
+    delta REAL NOT NULL,
+    -- The level after this move, so the ledger can be read on its own without
+    -- replaying every earlier row.
+    balance_after REAL NOT NULL,
+    -- sale | void | batch_in | batch_out | waste | purchase | correction
+    reason TEXT NOT NULL,
+    ref_type TEXT DEFAULT NULL,
+    ref_id INTEGER DEFAULT NULL,
+    note TEXT DEFAULT NULL,
+    staff_id INTEGER DEFAULT NULL,
+    staff_name TEXT DEFAULT NULL,
+    created_at DATETIME DEFAULT (datetime('now', 'localtime')),
+    FOREIGN KEY (ingredient_id) REFERENCES ingredients(id) ON DELETE CASCADE
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_stock_moves_ing  ON stock_moves(ingredient_id, id DESC);
+  CREATE INDEX IF NOT EXISTS idx_stock_moves_ref  ON stock_moves(ref_type, ref_id);
+  CREATE INDEX IF NOT EXISTS idx_stock_moves_when ON stock_moves(created_at);
+  CREATE INDEX IF NOT EXISTS idx_prep_ri_recipe   ON prep_recipe_ingredients(prep_recipe_id);
+`);
+
+// Bought in, or made in the kitchen. Only affects how it is grouped and
+// whether it can be produced; stock behaves identically either way.
+try { db.exec("ALTER TABLE ingredients ADD COLUMN is_prepared INTEGER DEFAULT 0;"); } catch(e) {}
+// The client's stock code (ING-01 ...). Not unique: older rows have none.
+try { db.exec("ALTER TABLE ingredients ADD COLUMN code TEXT DEFAULT NULL;"); } catch(e) {}
+
 // --- Seed Ingredients and Recipes ---
 const ingCount = db.prepare('SELECT COUNT(*) as count FROM ingredients').get();
 if (ingCount.count === 0) {
