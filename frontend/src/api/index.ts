@@ -238,6 +238,30 @@ interface Ingredient {
 }
 
 /**
+ * What one menu item, at one size, takes out of the store when it sells.
+ *
+ * `variant_id` is null for an item sold in a single size. An item sold in
+ * several carries one of these per size, because a large pizza and a small
+ * one are different recipes, not the same recipe scaled.
+ */
+export interface RecipeLine {
+  ingredient_id: number;
+  quantity_required: number;
+  name: string;
+  unit: string;
+  is_prepared?: number;
+}
+export interface Recipe {
+  id: number;
+  menu_item_id: number;
+  variant_id: number | null;
+  menu_item_name?: string;
+  category?: string;
+  variant_label?: string | null;
+  lines: RecipeLine[];
+}
+
+/**
  * FIX (Bug 3): TopBar.tsx and InventoryScreen.tsx used bare `fetch('/api/...')`.
  * Those resolve against the Vite dev proxy in development but against
  * `file://` in the packaged Electron build, where they fail silently — which
@@ -253,6 +277,8 @@ export const inventoryAPI = {
   updateThreshold: (id: number, threshold: number) =>
     request<Ingredient>('PUT', `/inventory/${id}/threshold`, { threshold }),
   lowStock: () => request<{ count: number }>('GET', '/inventory/low-stock'),
+  /** Every menu recipe with its ingredient lines, for the Menu screen. */
+  recipes: () => request<Recipe[]>('GET', '/inventory/recipes'),
 };
 
 export const shiftsAPI = {

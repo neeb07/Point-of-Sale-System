@@ -1,12 +1,13 @@
 // @ts-nocheck
-import React, { useState, useMemo } from 'react';
-import { Plus, Pencil, Trash2, X, Pizza, Sandwich, Coffee, Package, Loader2, Drumstick, Soup, Utensils, Wheat, Droplet, Flame } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Plus, Pencil, Trash2, X, Pizza, Sandwich, Coffee, Package, Loader2, Drumstick, Soup, Utensils, Wheat, Droplet, Flame, ChevronDown, ChevronRight, ClipboardList } from 'lucide-react';
 import { usePOS } from '@/lib/POSContext';
 import { MENU_CATEGORIES, DEFAULT_CATEGORY } from '@/lib/constants';
 import { useSettings } from '@/lib/SettingsContext';
 import { useAuth } from '@/context/AuthContext';
 import SearchBar from '@/components/pos-ui/SearchBar';
 import useConfirm from '@/components/pos/useConfirm';
+import { inventoryAPI } from '@/api/index';
 
 /**
  * FIX (Bug 2): this file used to declare 22 invented categories ('Starters',
@@ -65,6 +66,40 @@ export default function MenuManagement() {
   const [modalOpen, setModalOpen] = useState(false);
   const { confirm, dialog: confirmDialog } = useConfirm();
   const [editingItem, setEditingItem] = useState(null);
+
+  /*
+   * What each item takes out of the store.
+   *
+   * Fetched once and shown under the item, because "what is actually in a
+   * Large Tikka" is a question the kitchen and the owner ask constantly, and
+   * until now the only answer was a spreadsheet nobody had open. It also
+   * makes the gap visible: an item with no recipe says so, and an item with
+   * no recipe is one that sells without touching stock.
+   *
+   * A failure here is silent on purpose. Recipes live on the till, so on the
+   * dashboard there are none to fetch -- that must not stop the menu showing.
+   */
+  const [recipes, setRecipes] = useState([]);
+  const [openRecipe, setOpenRecipe] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    inventoryAPI.recipes()
+      .then(rows => { if (!cancelled) setRecipes(Array.isArray(rows) ? rows : []); })
+      .catch(() => { if (!cancelled) setRecipes([]); });
+    return () => { cancelled = true; };
+  }, [menuItems.length]);
+
+  const recipesByItem = useMemo(() => {
+    const m = new Map();
+    recipes.forEach(r => {
+      if (!m.has(r.menu_item_id)) m.set(r.menu_item_id, []);
+      m.get(r.menu_item_id).push(r);
+    });
+    return m;
+  }, [recipes]);
+  // Only say "no recipe" once we know there are recipes at all; otherwise the
+  // dashboard, which has none, would brand every item as missing one.
+  const knowsRecipes = recipes.length > 0;
 
   // FIX (Bug 2): merge the canonical list with categories actually present in
   // the database, so a category added by a previous version still shows up.
@@ -153,15 +188,17 @@ export default function MenuManagement() {
         {visibleItems.map(item => {
           const Icon = categoryIcon[item.category] || Package;
           const gradient = categoryGradient[item.category] || categoryGradient.Extras;
+          const itemRecipes = recipesByItem.get(item.id) || [];
+          const expanded = openRecipe === item.id;
           return (
+            <div key={item.id} style={{ marginBottom: 10 }}>
             <div
-              key={item.id}
               className="flex items-center"
               style={{
                 background: '#B91C1C',
-                borderRadius: 16,
+                borderRadius: expanded ? '16px 16px 0 0' : 16,
                 boxShadow: '0 4px 12px rgba(234, 108, 10, 0.2)',
-                padding: 16, marginBottom: 10,
+                padding: 16,
               }}
             >
               <div
@@ -183,6 +220,33 @@ export default function MenuManagement() {
                     title={item.description}
                   >
                     {item.description}
+                  </div>
+                )}
+
+                {/* What this item takes out of the store. */}
+                {itemRecipes.length > 0 ? (
+                  <button
+                    onClick={() => setOpenRecipe(expanded ? null : item.id)}
+                    style={{
+                      marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 5,
+                      background: 'rgba(255,255,255,0.18)', border: 'none', cursor: 'pointer',
+                      color: '#FFFFFF', fontSize: 11, fontWeight: 600,
+                      padding: '3px 9px', borderRadius: 999, fontFamily: 'inherit',
+                    }}
+                  >
+                    {expanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+                    Recipe
+                    <span style={{ opacity: 0.75, fontWeight: 500 }}>
+                      {itemRecipes.length > 1 ? `${itemRecipes.length} sizes` : `${itemRecipes[0].lines.length} ingredients`}
+                    </span>
+                  </button>
+                ) : knowsRecipes && (
+                  <div style={{
+                    marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 5,
+                    color: 'rgba(255,255,255,0.75)', fontSize: 11, fontWeight: 600,
+                  }}>
+                    <ClipboardList size={12} />
+                    No recipe — sells without deducting stock
                   </div>
                 )}
               </div>
@@ -211,6 +275,50 @@ export default function MenuManagement() {
               />
               </>
               )}
+            </div>
+
+            {expanded && (
+              <div style={{
+                background: '#FFFFFF', border: '1px solid #FCA5A5', borderTop: 'none',
+                borderRadius: '0 0 16px 16px', padding: '12px 16px',
+              }}>
+                {itemRecipes
+                  .slice()
+                  .sort((a, b) => String(a.variant_label || '').localeCompare(String(b.variant_label || '')))
+                  .map(r => (
+                    <div key={r.id} style={{ marginBottom: 10 }}>
+                      {r.variant_label && (
+                        <div style={{ fontSize: 11, fontWeight: 700, color: '#B91C1C',
+                                      textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 4 }}>
+                          {r.variant_label}
+                        </div>
+                      )}
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px' }}>
+                        {r.lines.length === 0
+                          ? <span style={{ fontSize: 12, color: '#9CA3AF' }}>No ingredients listed.</span>
+                          : r.lines.map(l => (
+                            <span key={l.ingredient_id} style={{
+                              fontSize: 12, color: '#374151',
+                              background: l.is_prepared ? '#FEF3C7' : '#F3F4F6',
+                              border: `1px solid ${l.is_prepared ? '#FDE68A' : '#E5E7EB'}`,
+                              padding: '2px 8px', borderRadius: 6, whiteSpace: 'nowrap',
+                            }}>
+                              {l.name}
+                              <strong style={{ marginLeft: 5, color: '#111827' }}>
+                                {l.quantity_required}
+                              </strong>
+                              <span style={{ color: '#6B7280', marginLeft: 2 }}>{l.unit}</span>
+                            </span>
+                          ))}
+                      </div>
+                    </div>
+                  ))}
+                <div style={{ fontSize: 11, color: '#9CA3AF', borderTop: '1px solid #F3F4F6', paddingTop: 8 }}>
+                  Deducted from stock each time this is sold — including inside a deal.
+                  Shaded items are made in the kitchen rather than bought.
+                </div>
+              </div>
+            )}
             </div>
           );
         })}

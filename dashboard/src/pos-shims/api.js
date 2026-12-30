@@ -169,6 +169,10 @@ export const inventoryAPI = {
   updateStock: readOnly('Stock'),
   updateThreshold: readOnly('Stock'),
   delete: readOnly('Stock'),
+  // Recipes live on the till, not in the cloud -- menu item ids are per
+  // branch, so there is nothing here to join them to. The Menu screen treats
+  // an empty list as "no recipes to show" rather than as an error.
+  recipes: () => Promise.resolve([]),
 };
 
 /* ------------------------------------------------------------------ menu -- */
