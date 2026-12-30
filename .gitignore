@@ -89,3 +89,10 @@ cloud-sync.json
 # Branch pairing keys, written by provisioning. Never commit.
 cloud-sync.json
 *cloud-sync.json
+
+# Blaze recipe data: the shop's recipe quantities and ingredient costs.
+# This repo is public and backend/ is bundled into the published installer,
+# so the real data file is kept outside the repo and passed to
+# scripts/import-recipes.js with --file=<path>.
+INGREDIENTS ALL MENU.xlsx
+backend/scripts/data/
