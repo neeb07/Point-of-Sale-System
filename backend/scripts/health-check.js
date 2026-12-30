@@ -40,7 +40,9 @@ line('');
 line('1. RECIPES');
 const ver = db.prepare("SELECT value FROM settings WHERE key = 'recipes_data_version'").get();
 check('recipe data applied', ver ? 'OK' : 'WARN',
-  ver ? 'version ' + ver.value : 'no bundled data has been applied on this till');
+  ver ? 'version ' + ver.value
+      : 'none yet — the till applies it when the app starts, so open Blaze POS once ' +
+        '(or run scripts/import-recipes.js --apply)');
 
 const recipeCount = db.prepare('SELECT COUNT(*) c FROM recipes').get().c;
 const lineCount = db.prepare('SELECT COUNT(*) c FROM recipe_ingredients').get().c;
@@ -191,17 +193,44 @@ try {
     const ps = push.status();
     check('sales queue is draining', ps.queue_depth === 0 ? 'OK' : (ps.queue_depth > 50 ? 'FAIL' : 'WARN'),
       `${ps.queue_depth} waiting (orders ${ps.pending.orders}, shifts ${ps.pending.shifts}, expenses ${ps.pending.expenses})`);
-    check('last successful push', ps.push_last_success_at ? 'OK' : 'WARN',
-      ps.push_last_success_at || 'never since this till started');
+    /*
+     * How long the queue has been stuck, from the rows themselves.
+     *
+     * push.status() also carries a "last success" time, but that lives in
+     * memory and belongs to the running app — read from a standalone script
+     * it is always empty, which reads as a broken till when nothing is wrong.
+     * The age of the oldest unsent order is persisted, and is the thing that
+     * actually matters: a queue of three that is minutes old is a healthy
+     * till mid-push; one that is a day old is a till that has stopped
+     * talking.
+     */
+    const oldest = db.prepare(`
+      SELECT created_at,
+             CAST((julianday('now','localtime') - julianday(created_at)) * 24 AS INT) AS hours
+        FROM orders WHERE sync_state = 'pending' ORDER BY id ASC LIMIT 1
+    `).get();
+    if (oldest) {
+      check('oldest unsent sale', oldest.hours >= 24 ? 'FAIL' : oldest.hours >= 2 ? 'WARN' : 'OK',
+        `${oldest.hours}h old (${oldest.created_at})`);
+    } else {
+      const sent = db.prepare("SELECT COUNT(*) c FROM orders WHERE sync_state='synced'").get().c;
+      check('sales have reached the cloud', sent > 0 ? 'OK' : 'WARN',
+        sent > 0 ? `${sent} orders sent` : 'nothing has been sent from this till yet');
+    }
     if (ps.push_last_error) check('last push error', 'WARN', ps.push_last_error);
+    line('         (live push timings are only visible while the app is running)');
   }
 } catch (e) {
   check('sync status', 'WARN', 'could not be read — ' + e.message);
 }
 
-const menuVer = db.prepare("SELECT value FROM settings WHERE key='menu_version'").get();
-check('menu version on this till', menuVer ? 'OK' : 'WARN',
-  menuVer ? menuVer.value : 'no menu version recorded — the till may never have pulled a menu');
+// The key menu-pull actually writes. Checking the wrong name reported every
+// healthy till as never having pulled a menu.
+const menuVer = db.prepare("SELECT value FROM settings WHERE key='cloud_menu_version'").get();
+const menuItems = db.prepare('SELECT COUNT(*) c FROM menu_items WHERE active=1').get().c;
+check('menu pulled from the cloud', menuVer ? 'OK' : 'WARN',
+  menuVer ? `version ${menuVer.value}, ${menuItems} active items`
+          : `no menu version recorded — ${menuItems} active items, but this till has never completed a pull`);
 
 /* -------------------------------------------------------------- verdict -- */
 line('');
