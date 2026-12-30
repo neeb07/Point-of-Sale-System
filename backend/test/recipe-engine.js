@@ -154,15 +154,62 @@ async function waitFor(url, tries = 120) {
   ok('voiding the deal gives the contents back', near(stockOf(dough.id), d0), 'got ' + stockOf(dough.id));
 
   console.log();
+  console.log('=== A DEAL FLAVOUR RESOLVES TO THE ITEM ACTUALLY ON SALE ===');
+  /*
+   * menu_items keeps every item the shop has ever sold; a menu replacement
+   * retires rows rather than deleting them. So a till can hold three
+   * "Fajita"s with only one on sale, and the chosen flavour has to land on
+   * that one. It used to match the oldest, which no recipe points at, and the
+   * pizza inside the deal silently deducted nothing.
+   */
+  const mkItem = (nm, cat, active) => db.prepare(
+    'INSERT INTO menu_items (name,category,price,active,has_variants) VALUES (?,?,?,?,1)'
+  ).run(nm, cat, 100, active).lastInsertRowid;
+  const mkVar = (id, label) => db.prepare(
+    'INSERT INTO item_variants (menu_item_id,label,price,sort_order) VALUES (?,?,?,0)'
+  ).run(id, label, 100).lastInsertRowid;
+
+  const deadId = mkItem('ZZ Flavour', 'Regular Pizza', 0);   // retired, lower id
+  mkVar(deadId, 'Small');
+  const liveId = mkItem('ZZ Flavour', 'Regular Pizza', 1);   // on sale, higher id
+  const liveVar = mkVar(liveId, 'Small');
+  const holderId = mkItem('ZZ Holder', 'Regular Pizza', 1);
+  const holderVar = mkVar(holderId, 'Small');
+
+  // Only the live one has a recipe, exactly as the importer leaves things.
+  await call('PUT', '/inventory/recipes', A, {
+    menu_item_id: liveId, variant_id: liveVar,
+    lines: [{ ingredient_id: dough.id, quantity_required: 111 }],
+  });
+
+  const flavDeal = db.prepare("INSERT INTO deals (name,price,active) VALUES ('ZZ Deal',500,1)").run().lastInsertRowid;
+  db.prepare('INSERT INTO deal_items (deal_id,menu_item_id,quantity,variant_id) VALUES (?,?,1,?)')
+    .run(flavDeal, holderId, holderVar);
+
+  // A local name: d0 is still holding the deal section's reading, which the
+  // preview checks further down compare against.
+  const flavBefore = stockOf(dough.id);
+  const flavSale = await call('POST', '/orders', A, {
+    items: [{ id: flavDeal, name: 'ZZ Deal (ZZ Flavour)', price: 500, quantity: 1, is_deal: true }],
+    payment_method: 'Cash', order_type: 'Takeaway',
+  });
+  ok('the deal sold', flavSale.status === 200 || flavSale.status === 201);
+  ok('the chosen flavour used the ON-SALE item\'s recipe, not a retired namesake',
+     near(stockOf(dough.id), flavBefore - 111), 'got ' + stockOf(dough.id));
+
+  console.log();
   console.log('=== WASTE, PREVIEW AND THE LEDGER ===');
   const before = stockOf(cheese.id);
   const waste = await call('POST', '/inventory/waste', A, { ingredient_id: cheese.id, quantity: 100, note: 'dropped' });
   ok('waste is accepted', waste.status === 201);
   ok('and leaves the store', near(stockOf(cheese.id), before - 100), 'got ' + stockOf(cheese.id));
 
+  // Read the level immediately before, so this asserts what a preview does
+  // rather than what every section above it happened to leave behind.
+  const beforePreview = stockOf(dough.id);
   const preview = (await call('POST', '/inventory/preview', A, { items: [line] })).body;
   ok('a preview says what a basket needs', preview.needs.some(n => n.ingredient_id === dough.id && near(n.required, 320)));
-  ok('and deducts nothing', near(stockOf(dough.id), d0), 'got ' + stockOf(dough.id));
+  ok('and deducts nothing', near(stockOf(dough.id), beforePreview), 'got ' + stockOf(dough.id));
 
   const big = (await call('POST', '/inventory/preview', A, {
     items: [{ ...line, quantity: 100000 }],

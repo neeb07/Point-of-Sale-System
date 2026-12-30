@@ -38,12 +38,30 @@ const isPizzaLine = (category) => /pizza/i.test(String(category || ''));
  * placeholder's -- a variant id belongs to one menu item and means nothing
  * against another.
  */
-const itemByNameStmt = db.prepare(
-  'SELECT id FROM menu_items WHERE name = ? AND category = ?'
-);
-const variantByLabelStmt = db.prepare(
-  'SELECT id FROM item_variants WHERE menu_item_id = ? AND label = ?'
-);
+/*
+ * Only the live row, and the newest of those.
+ *
+ * menu_items keeps every item the shop has ever had -- a menu replacement
+ * retires the old rows rather than deleting them, so a long-running till
+ * holds several "Fajita"s and only one is on sale. Without the active filter
+ * this matched the OLDEST, which is a row nothing points at: recipes are
+ * attached to the live item, so a deal's chosen flavour resolved to a dead id
+ * and silently deducted nothing. Ordering by active then by newest id picks
+ * the one actually being sold, and still answers for a flavour retired since
+ * the sale rather than giving up.
+ */
+const itemByNameStmt = db.prepare(`
+  SELECT id FROM menu_items
+   WHERE name = ? AND category = ?
+   ORDER BY active DESC, id DESC
+   LIMIT 1
+`);
+const variantByLabelStmt = db.prepare(`
+  SELECT id FROM item_variants
+   WHERE menu_item_id = ? AND label = ?
+   ORDER BY id DESC
+   LIMIT 1
+`);
 
 /**
  * The flavours chosen for a deal's pizzas, read back from the order line.
