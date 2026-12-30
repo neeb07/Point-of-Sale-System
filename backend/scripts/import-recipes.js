@@ -15,6 +15,7 @@
  * The rules are the module's: stock levels are never touched, and anything
  * that cannot be matched to the menu is reported rather than guessed at.
  */
+require('./use-till-db');   // must come before the database
 const fs = require('fs');
 const { importRecipes, applyBundled, DEFAULT_FILE, readVersion } = require('../lib/recipe-import');
 

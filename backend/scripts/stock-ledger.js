@@ -18,6 +18,7 @@
  * deduct": it shows exactly what that order took, or says plainly that it
  * took nothing.
  */
+require('./use-till-db');   // must come before the database
 const db = require('../db/database');
 
 const arg = (k, d) => {

@@ -17,6 +17,7 @@
  * WARN means it will bite later — most often an item that sells but deducts
  * nothing, which does not look like a fault until stock drifts for a month.
  */
+require('./use-till-db');   // must come before the database
 const db = require('../db/database');
 
 const days = Number((process.argv.find(a => a.startsWith('--days=')) || '').split('=')[1]) || 1;
