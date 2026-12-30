@@ -90,9 +90,8 @@ cloud-sync.json
 cloud-sync.json
 *cloud-sync.json
 
-# Blaze recipe data: the shop's recipe quantities and ingredient costs.
-# This repo is public and backend/ is bundled into the published installer,
-# so the real data file is kept outside the repo and passed to
-# scripts/import-recipes.js with --file=<path>.
+# The client's own workbook. The data we actually use is extracted from it
+# into backend/scripts/data/blaze-recipes.json, which IS committed: it ships
+# inside the installer so every till applies it on update. Keep this repo
+# private — the dataset is the shop's recipe book and its margins.
 INGREDIENTS ALL MENU.xlsx
-backend/scripts/data/

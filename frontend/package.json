@@ -1,7 +1,7 @@
 {
   "name": "blaze-pos",
   "private": true,
-  "version": "1.1.10",
+  "version": "1.1.11",
   "description": "Restaurant Point of Sale System",
   "author": "Blaze",
   "main": "electron/main.js",

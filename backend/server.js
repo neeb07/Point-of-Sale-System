@@ -311,6 +311,22 @@ require('./sync/push').start();
 require('./db/backup').start();
 require('./sync/backup-upload').start();
 
+/*
+ * Recipes, from the data that shipped with this build.
+ *
+ * This is how a recipe change reaches the shops: the owner publishes a
+ * release, the tills update themselves overnight, and the new quantities are
+ * in place next morning. No visit, nothing to type, and no chance of one
+ * branch running last month's recipes.
+ *
+ * Keyed on the content of the file, so an unchanged build is a no-op here and
+ * any edit at all is picked up. It never touches a stock level, and it never
+ * throws: a till that cannot read its recipe data still has to open for
+ * trade — selling without deducting is a reporting problem, refusing to start
+ * is a closed shop.
+ */
+require('./lib/recipe-import').applyBundled();
+
 const server = app.listen(PORT, HOST, () => {
   console.log(`POS Backend running on http://${HOST}:${PORT}`);
 });
