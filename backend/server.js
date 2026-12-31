@@ -327,6 +327,19 @@ require('./sync/backup-upload').start();
  */
 require('./lib/recipe-import').applyBundled();
 
+/*
+ * And then, once ever, start the shelf from zero.
+ *
+ * Deliberately after the recipes: the import can create ingredients, and a new
+ * ingredient starting at zero should not then be "reset" to zero and carry a
+ * pointless ledger row. Running second means the baseline sees the final list.
+ *
+ * This is the one boot step that destroys data, so read lib/stock-baseline.js
+ * before touching it — in particular why it is stamped even when it finds
+ * nothing to do.
+ */
+require('./lib/stock-baseline').applyBaseline();
+
 const server = app.listen(PORT, HOST, () => {
   console.log(`POS Backend running on http://${HOST}:${PORT}`);
 });
