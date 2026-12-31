@@ -23,7 +23,16 @@
 export function escapeCell(value) {
   if (value === null || value === undefined) return '';
   let s = String(value);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  /*
+   * A genuine negative number is not an injection attempt.
+   *
+   * The stock ledger's Change column is negative whenever stock left the
+   * store, which is most of its rows. Prefixing those with an apostrophe
+   * turned every one into text, so the column could not be summed or charted
+   * — the exact failure this export exists to avoid. Anything else starting
+   * with a leading -, =, + or @ is still forced to text.
+   */
+  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
   if (/[",\r\n]/.test(s)) s = `"${s.replace(/"/g, '""')}"`;
   return s;
 }

@@ -5,6 +5,8 @@ const db = require('../db/database');
 const { isAdminRole } = require('../middleware/auth');
 const { localToday } = require('../db/local-date');
 const { dealComponentRows } = require('../lib/deal-contents');
+const { formatOrderNo } = require('../db/order-no');
+const { branchCode } = require('../db/branch');
 
 /**
  * Narrow a report to what the caller is entitled to, and to what they asked for.
@@ -644,6 +646,221 @@ router.get('/expenses-detail', (req, res) => {
       WHERE DATE(e.created_at) BETWEEN DATE(?) AND DATE(?)${scope.sql}
       ORDER BY e.created_at DESC, e.id DESC
     `).all(from, to, ...scope.params));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/* ===================================================== inventory reports = */
+/*
+ * Where the stock went.
+ *
+ * The sales reports answer "what did we sell"; these two answer "what did it
+ * cost us out of the store" — the other half of the same day. They read the
+ * `stock_moves` ledger, which records every change to every ingredient with
+ * the reason and the order that caused it, so a 450 g hole in the dough can
+ * be traced to the pizza that ate it rather than guessed at.
+ *
+ * Two shapes, because there are two questions:
+ *
+ *   /ingredient-usage  — one row per ingredient. "We got through 14 kg of
+ *                        dough this week, opened with 20 and closed with 8."
+ *   /ingredient-moves  — one row per movement. "Order E-18-011 at 19:04 took
+ *                        180 g of cheese, leaving 29,820."
+ *
+ * Both are till-local. The cloud keeps ingredient *levels* but not the ledger,
+ * so the dashboard shows these as empty rather than wrong.
+ */
+
+/**
+ * The movement filter, mirroring `scopeOrders`.
+ *
+ * An administrator sees every movement in the shop. A manager sees only the
+ * movements their own till caused, for the same reason they only see their own
+ * sales — with a manager per branch, neither reads the other's consumption.
+ *
+ * Branch is deliberately not a filter here: a till holds one branch's stock
+ * and nothing else, so there is nothing to narrow.
+ */
+function scopeMoves(req, alias = 'sm') {
+  const isAdmin = !req.user || isAdminRole(req.user.role);
+  if (!isAdmin) {
+    return { sql: ` AND ${alias}.staff_id = ?`, params: [req.user.staffId] };
+  }
+  return { sql: '', params: [] };
+}
+
+/** The level an ingredient stood at the moment the period opened. */
+const openingBalanceStmt = db.prepare(`
+  SELECT balance_after FROM stock_moves
+   WHERE ingredient_id = ? AND DATE(created_at) < DATE(?)
+   ORDER BY id DESC LIMIT 1
+`);
+
+/**
+ * The level *before* the first movement inside the period.
+ *
+ * Used when nothing was recorded before the period at all: the opening level
+ * is then whatever the earliest in-range movement started from, which is its
+ * balance_after less its own delta. Without this an ingredient first touched
+ * mid-period would report an opening of zero and an impossible "received".
+ */
+const firstInRangeStmt = db.prepare(`
+  SELECT balance_after, delta FROM stock_moves
+   WHERE ingredient_id = ? AND DATE(created_at) BETWEEN DATE(?) AND DATE(?)
+   ORDER BY id ASC LIMIT 1
+`);
+
+/**
+ * Ingredient usage over the period, one row per ingredient.
+ *
+ * Every reason gets its own column rather than being netted into a single
+ * figure, because they answer different questions and must not cancel each
+ * other out: 2 kg sold and 2 kg delivered is not a quiet day, and 2 kg sold
+ * against 2 kg binned is not break-even.
+ *
+ * Quantities are reported as positive magnitudes in the direction the column
+ * names — "used" and "wasted" count up as they leave the store — so a reader
+ * is never asked to interpret a minus sign.
+ */
+router.get('/ingredient-usage', (req, res) => {
+  const { from, to } = getDateRange(req);
+  const scope = scopeMoves(req);
+
+  try {
+    const rows = db.prepare(`
+      SELECT
+        i.id,
+        i.name,
+        i.unit,
+        COALESCE(i.is_prepared, 0) AS is_prepared,
+        i.stock                    AS current_stock,
+        i.low_stock_threshold,
+        COALESCE(SUM(CASE WHEN sm.reason = 'sale'       THEN -sm.delta ELSE 0 END), 0) AS used_in_sales,
+        COALESCE(SUM(CASE WHEN sm.reason = 'void'       THEN  sm.delta ELSE 0 END), 0) AS returned_from_voids,
+        COALESCE(SUM(CASE WHEN sm.reason = 'waste'      THEN -sm.delta ELSE 0 END), 0) AS wasted,
+        COALESCE(SUM(CASE WHEN sm.reason = 'batch_out'  THEN -sm.delta ELSE 0 END), 0) AS used_in_prep,
+        COALESCE(SUM(CASE WHEN sm.reason = 'batch_in'   THEN  sm.delta ELSE 0 END), 0) AS made_in_prep,
+        COALESCE(SUM(CASE WHEN sm.reason = 'purchase'   THEN  sm.delta ELSE 0 END), 0) AS received,
+        COALESCE(SUM(CASE WHEN sm.reason = 'correction' THEN  sm.delta ELSE 0 END), 0) AS corrections,
+        COALESCE(SUM(sm.delta), 0) AS net_change,
+        COUNT(sm.id)               AS movements
+      FROM ingredients i
+      LEFT JOIN stock_moves sm
+        ON sm.ingredient_id = i.id
+       AND DATE(sm.created_at) BETWEEN DATE(?) AND DATE(?)${scope.sql}
+      GROUP BY i.id
+      ORDER BY used_in_sales DESC, i.name ASC
+    `).all(from, to, ...scope.params);
+
+    /*
+     * Opening and closing levels.
+     *
+     * Closing is computed as opening + net change rather than read back from
+     * the last movement's balance_after, so the row's arithmetic always closes:
+     * a reader checking opening − used − wasted + received against closing
+     * gets an exact match. The ledger's own balance_after is still there,
+     * movement by movement, in /ingredient-moves.
+     */
+    res.json(rows.map(r => {
+      const before = openingBalanceStmt.get(r.id, from);
+      let opening;
+      if (before) {
+        opening = Number(before.balance_after) || 0;
+      } else {
+        const first = firstInRangeStmt.get(r.id, from, to);
+        opening = first
+          ? (Number(first.balance_after) || 0) - (Number(first.delta) || 0)
+          // Nothing recorded at all, in or before the period: the level has
+          // never moved, so it opened where it stands now.
+          : Number(r.current_stock) || 0;
+      }
+      const round = n => Math.round((Number(n) || 0) * 1000) / 1000;
+      return {
+        ...r,
+        opening_stock: round(opening),
+        closing_stock: round(opening + (Number(r.net_change) || 0)),
+      };
+    }));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * The ledger itself — one row per movement, newest first.
+ *
+ * A sale movement carries its order through, resolved to the same receipt
+ * number the customer was handed (`E-18-011`), so the report and the receipt
+ * can be laid side by side. Filterable to one ingredient (`?ingredient_id=`)
+ * or one reason (`?reason=`) for the common "where did the cheese go" query,
+ * and to one order (`?order=`) to read a single receipt's whole consumption.
+ *
+ * Capped, because a busy month is six figures of rows and the browser has to
+ * render and export them. A caller that hits the cap gets the most recent
+ * `limit` movements; the screen says so rather than quietly showing a part
+ * period as if it were the whole.
+ */
+router.get('/ingredient-moves', (req, res) => {
+  const { from, to } = getDateRange(req);
+  const scope = scopeMoves(req);
+
+  const clauses = [];
+  const params = [];
+  if (req.query.ingredient_id) {
+    clauses.push('sm.ingredient_id = ?');
+    params.push(Number(req.query.ingredient_id));
+  }
+  if (req.query.reason) {
+    clauses.push('sm.reason = ?');
+    params.push(String(req.query.reason));
+  }
+  if (req.query.order) {
+    clauses.push("sm.ref_type = 'order' AND sm.ref_id = ?");
+    params.push(Number(req.query.order));
+  }
+
+  const limit = Math.min(Math.max(Number(req.query.limit) || 10000, 1), 50000);
+
+  try {
+    const rows = db.prepare(`
+      SELECT
+        sm.id,
+        sm.created_at,
+        sm.delta,
+        sm.balance_after,
+        sm.reason,
+        sm.ref_type,
+        sm.ref_id,
+        sm.note,
+        sm.staff_name,
+        i.name                     AS ingredient_name,
+        i.unit,
+        COALESCE(i.is_prepared, 0) AS is_prepared,
+        o.id                       AS order_id,
+        o.branch_id                AS order_branch_id,
+        o.status                   AS order_status,
+        o.order_type,
+        o.table_number,
+        o.cashier_name,
+        o.total                    AS order_total,
+        br.name                    AS branch_name
+      FROM stock_moves sm
+      JOIN ingredients i ON i.id = sm.ingredient_id
+      LEFT JOIN orders o   ON sm.ref_type = 'order' AND o.id = sm.ref_id
+      LEFT JOIN branches br ON br.id = o.branch_id
+      WHERE DATE(sm.created_at) BETWEEN DATE(?) AND DATE(?)
+        ${clauses.length ? `AND ${clauses.join(' AND ')}` : ''}${scope.sql}
+      ORDER BY sm.id DESC
+      LIMIT ?
+    `).all(from, to, ...params, ...scope.params, limit);
+
+    res.json(rows.map(r => ({
+      ...r,
+      // The receipt number, not the row id — so a movement can be matched to
+      // the piece of paper the customer walked out with.
+      order_no: r.order_id ? formatOrderNo(branchCode(r.order_branch_id), r.order_id) : '',
+    })));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

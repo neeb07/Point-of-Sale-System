@@ -163,6 +163,16 @@ export const reportsAPI = {
   /** Every payout in the period, for the table and the export. */
   expensesDetail: (params: ReportParams) => request<Record<string, unknown>[]>('GET', `/reports/expenses-detail?${new URLSearchParams(params as Record<string, string>).toString()}`),
   daily: (params: ReportParams) => request<Record<string, unknown>[]>('GET', `/reports/daily?${new URLSearchParams(params as Record<string, string>).toString()}`),
+  /**
+   * What the sales cost out of the store — one row per ingredient, with the
+   * level it opened and closed the period at.
+   */
+  ingredientUsage: (params: ReportParams) => request<Record<string, unknown>[]>('GET', `/reports/ingredient-usage?${new URLSearchParams(params as Record<string, string>).toString()}`),
+  /**
+   * The stock ledger: every movement of every ingredient, each sale traced
+   * back to the receipt number it came from.
+   */
+  ingredientMoves: (params: ReportParams) => request<Record<string, unknown>[]>('GET', `/reports/ingredient-moves?${new URLSearchParams(params as Record<string, string>).toString()}`),
 };
 
 export const settingsAPI = {

@@ -12,6 +12,23 @@ import {
   BarChart, Bar, PieChart, Pie, Cell, LabelList
 } from 'recharts';
 
+/*
+ * The ledger's `reason` codes in the words a shopkeeper uses.
+ *
+ * The database keeps short machine codes so the values stay stable; this is
+ * the only place they are turned into English, shared by the on-screen table
+ * and both exports so a reader never meets `batch_out`.
+ */
+const MOVE_REASONS = {
+  sale: 'Sold',
+  void: 'Returned (void)',
+  waste: 'Wasted',
+  batch_in: 'Made (prep)',
+  batch_out: 'Used in prep',
+  purchase: 'Received',
+  correction: 'Correction',
+};
+
 const FILTER_CHIPS = [
   { label: 'Today', value: 'today' },
   { label: 'Yesterday', value: 'yesterday' },
@@ -37,6 +54,33 @@ export default function Reports() {
   const [lineItems, setLineItems] = useState([]);
   const [expenseCategories, setExpenseCategories] = useState([]);
   const [expenseDetail, setExpenseDetail] = useState([]);
+  /*
+   * Inventory — what the sales cost out of the store.
+   *
+   * `ingredientUsage` is one row per ingredient over the period; `stockMoves`
+   * is the ledger behind it, one row per movement, each sale carrying the
+   * receipt number it came from. Both are empty on the head-office dashboard,
+   * which keeps stock levels but not the ledger.
+   */
+  const [ingredientUsage, setIngredientUsage] = useState([]);
+  const [stockMoves, setStockMoves] = useState([]);
+  /** Narrow both inventory tables (and their export) to one ingredient. */
+  const [stockIngredient, setStockIngredient] = useState('');
+  /**
+   * Which ledger groups are opened out, keyed by group id.
+   *
+   * One pizza order moves eighteen ingredients, so the ungrouped ledger showed
+   * eighteen near-identical rows — same minute, same receipt, same staff —
+   * and a day's trade ran to hundreds of them. The order is the unit a person
+   * actually reasons about ("what did E-18-012 cost us"), so that is the unit
+   * the screen shows, with the ingredients a click away.
+   */
+  const [openMoveGroups, setOpenMoveGroups] = useState(() => new Set());
+  const toggleMoveGroup = (key) => setOpenMoveGroups((prev) => {
+    const next = new Set(prev);
+    if (next.has(key)) next.delete(key); else next.add(key);
+    return next;
+  });
 
   /*
    * Branch filter — administrators only.
@@ -117,12 +161,15 @@ export default function Reports() {
         reportsAPI.detailed(params),
         reportsAPI.lineItems(params),
         reportsAPI.expensesByCategory(params),
-        reportsAPI.expensesDetail(params)
+        reportsAPI.expensesDetail(params),
+        reportsAPI.ingredientUsage(params),
+        reportsAPI.ingredientMoves(params)
       ]);
 
       const NAMES = ['Summary', 'Revenue over time', 'Top items', 'Sales by category',
         'Busiest hours', 'Staff performance', 'Order details', 'Item sales',
-        'Expenses by category', 'Expense details'];
+        'Expenses by category', 'Expense details',
+        'Stock usage', 'Stock ledger'];
 
       const failed = [];
       settled.forEach((r, i) => {
@@ -152,6 +199,8 @@ export default function Reports() {
       const liData  = val(7, []);
       const exCat   = val(8, []);
       const exDetail = val(9, []);
+      const ingUsage = val(10, []);
+      const ingMoves = val(11, []);
       
       // Transform backend data to match frontend expectations
       setKpi({
@@ -211,6 +260,8 @@ export default function Reports() {
       // columns either side of a Discounts column that reconciled with neither.
       setDetailedReport(dData);
       setLineItems(liData);
+      setIngredientUsage(Array.isArray(ingUsage) ? ingUsage : []);
+      setStockMoves(Array.isArray(ingMoves) ? ingMoves : []);
     } catch (err) {
       console.error('Failed to load reports:', err);
     }
@@ -245,6 +296,91 @@ export default function Reports() {
     const m = moment(value);
     return new Date(Date.UTC(m.year(), m.month(), m.date()));
   };
+
+  /**
+   * Round a stock quantity to the milligram and return a bare number.
+   *
+   * The engine itself rounds to 3dp when it writes a movement, so this only
+   * guards against float noise reappearing through arithmetic. Like `money`,
+   * it deliberately carries no unit: the unit has its own column, because a
+   * cell reading `450 g` is text to Excel and cannot be summed.
+   */
+  const qty = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
+
+  /*
+   * The ingredient filter, applied to both inventory tables and — because the
+   * exports render from the same definition — to the downloaded file too.
+   *
+   * Filtering here rather than on the server means switching ingredient is
+   * instant and costs no request; the period is already loaded.
+   */
+  const filteredUsage = useMemo(() => (
+    stockIngredient
+      ? ingredientUsage.filter(r => r.name === stockIngredient)
+      : ingredientUsage
+  ), [ingredientUsage, stockIngredient]);
+
+  const filteredMoves = useMemo(() => (
+    stockIngredient
+      ? stockMoves.filter(r => r.ingredient_name === stockIngredient)
+      : stockMoves
+  ), [stockMoves, stockIngredient]);
+
+  /*
+   * Fold the ledger into the events that caused it.
+   *
+   * A sale is one act by one person that moves many ingredients at once, and
+   * the ledger stores it as one row per ingredient because that is what an
+   * audit trail has to do. Reading it that way is the problem: eighteen rows
+   * stamped the same minute with the same receipt number, and nothing to tell
+   * you they were one pizza order.
+   *
+   * So rows are gathered by the thing that caused them — the order for a sale
+   * or a void, and otherwise the person, reason and minute, which is as close
+   * to "one act" as a hand-made adjustment gets. The ledger's own order is
+   * preserved (it arrives newest first) by keying off first appearance rather
+   * than sorting, so the audit trail still reads as an audit trail.
+   *
+   * A group holding a single movement is deliberately *not* a group: a lone
+   * waste entry should not need a click to read.
+   */
+  const groupedMoves = useMemo(() => {
+    const groups = [];
+    const byKey = new Map();
+    for (const r of filteredMoves) {
+      // An order is the real cause when there is one. Without it, the closest
+      // honest grouping is one person's single adjustment, to the minute.
+      const key = r.ref_type === 'order' && r.ref_id
+        ? `order-${r.branch_name || ''}-${r.ref_id}`
+        : `adj-${r.branch_name || ''}-${r.reason}-${r.staff_name || ''}-${String(r.created_at).slice(0, 16)}`;
+      let g = byKey.get(key);
+      if (!g) {
+        g = { key, rows: [], first: r };
+        byKey.set(key, g);
+        groups.push(g);
+      }
+      g.rows.push(r);
+    }
+    return groups;
+  }, [filteredMoves]);
+
+  /*
+   * Does this view span more than one branch?
+   *
+   * On a till it never does — it holds one branch's stock. On the dashboard
+   * with "All branches" chosen it does, and then each row has to say which
+   * kitchen it belongs to or the two shops' figures read as one.
+   */
+  const multiBranchStock = useMemo(() => (
+    new Set(ingredientUsage.map(r => r.branch_name).filter(Boolean)).size > 1
+  ), [ingredientUsage]);
+
+  /** Every ingredient that moved in the period, for the filter dropdown. */
+  const movedIngredients = useMemo(() => {
+    const names = new Set();
+    stockMoves.forEach(r => { if (r.ingredient_name) names.add(r.ingredient_name); });
+    return [...names].sort((a, b) => a.localeCompare(b));
+  }, [stockMoves]);
 
   const exportFileName = (suffix, ext) => {
     const safeName = String(restaurantName || 'Blaze').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
@@ -411,6 +547,78 @@ export default function Reports() {
       };
     }
 
+    /*
+     * Stock usage — one row per ingredient.
+     *
+     * No column totals on the quantities, deliberately. The rows are in
+     * different units — grams of cheese, litres of oil, pieces of tissue — and
+     * a column that adds 450 g to 2 L to 3 pieces and prints 455 would be worse
+     * than no figure at all. Only the movement count, which is unitless, is
+     * totalled.
+     */
+    if (reportFormat === 'stock') {
+      const records = filteredUsage;
+      const totalMoves = records.reduce((a, r) => a + (Number(r.movements) || 0), 0);
+
+      return {
+        name: 'Stock_Usage',
+        records,
+        columns: [
+          { header: 'Ingredient',      width: 26, type: 'text',  value: r => r.name || '', total: () => 'TOTAL' },
+          // Blank on a till, which holds one branch's stock and nothing else;
+          // filled in on the head-office dashboard, where a single export can
+          // cover both kitchens.
+          { header: 'Branch',          width: 18, type: 'text',  value: r => r.branch_name || '' },
+          { header: 'Unit',            width: 8,  type: 'text',  value: r => r.unit || '' },
+          { header: 'Type',            width: 11, type: 'text',  value: r => (r.is_prepared ? 'Prepared' : 'Bought') },
+          { header: 'Opening Stock',   width: 14, type: 'qty',   value: r => qty(r.opening_stock) },
+          { header: 'Used in Sales',   width: 14, type: 'qty',   value: r => qty(r.used_in_sales) },
+          { header: 'Returned (Voids)',width: 16, type: 'qty',   value: r => qty(r.returned_from_voids) },
+          { header: 'Wasted',          width: 11, type: 'qty',   value: r => qty(r.wasted) },
+          { header: 'Used in Prep',    width: 13, type: 'qty',   value: r => qty(r.used_in_prep) },
+          { header: 'Made in Prep',    width: 13, type: 'qty',   value: r => qty(r.made_in_prep) },
+          { header: 'Received',        width: 12, type: 'qty',   value: r => qty(r.received) },
+          { header: 'Corrections',     width: 13, type: 'qty',   value: r => qty(r.corrections) },
+          { header: 'Net Change',      width: 13, type: 'qty',   value: r => qty(r.net_change) },
+          { header: 'Closing Stock',   width: 14, type: 'qty',   value: r => qty(r.closing_stock) },
+          { header: 'Stock Now',       width: 12, type: 'qty',   value: r => qty(r.current_stock) },
+          { header: 'Movements',       width: 12, type: 'int',   value: r => Number(r.movements) || 0, total: () => totalMoves },
+        ],
+      };
+    }
+
+    /*
+     * The stock ledger — one row per movement, which is the audit trail.
+     *
+     * `Change` keeps its sign: this is the one table where a minus sign is the
+     * point, because it says which way the stock went. `Balance After` is the
+     * level the ledger recorded at that instant, so a disputed count can be
+     * walked back movement by movement rather than recomputed from scratch.
+     */
+    if (reportFormat === 'ledger') {
+      const records = filteredMoves;
+
+      return {
+        name: 'Stock_Ledger',
+        records,
+        columns: [
+          { header: 'Date',          width: 13, type: 'date',  value: r => excelDate(r.created_at), total: () => `${records.length} movements` },
+          { header: 'Time',          width: 11, type: 'text',  value: r => moment(r.created_at).format('hh:mm A') },
+          { header: 'Ingredient',    width: 26, type: 'text',  value: r => r.ingredient_name || '' },
+          { header: 'Branch',        width: 18, type: 'text',  value: r => r.branch_name || '' },
+          { header: 'Unit',          width: 8,  type: 'text',  value: r => r.unit || '' },
+          { header: 'Reason',        width: 16, type: 'text',  value: r => MOVE_REASONS[r.reason] || r.reason || '' },
+          { header: 'Change',        width: 12, type: 'qty',   value: r => qty(r.delta) },
+          { header: 'Balance After', width: 14, type: 'qty',   value: r => qty(r.balance_after) },
+          { header: 'Order #',       width: 14, type: 'text',  value: r => r.order_no || '' },
+          { header: 'Order Type',    width: 13, type: 'text',  value: r => r.order_type || '' },
+          { header: 'Table/Token',   width: 13, type: 'text',  value: r => r.table_number || '' },
+          { header: 'Recorded By',   width: 18, type: 'text',  value: r => r.staff_name || r.cashier_name || '' },
+          { header: 'Note',          width: 30, type: 'text',  value: r => r.note || '' },
+        ],
+      };
+    }
+
     // Detailed — one row per order.
     const t = { lines: 0, qty: 0, subtotal: 0, discount: 0, delivery: 0, total: 0, employeeDiscount: 0 };
     detailedReport.forEach(r => {
@@ -511,6 +719,12 @@ export default function Reports() {
       }
       if (col.type === 'money') {
         return { ...base, value: Number(value), type: Number, format: '#,##0.00', align: 'right' };
+      }
+      if (col.type === 'qty') {
+        // Up to 3dp, trailing zeros hidden — 450 reads as 450, not 450.000,
+        // while 2.5 litres keeps its half.
+        if (typeof value === 'string') return { ...base, value, type: String };
+        return { ...base, value: Number(value), type: Number, format: '#,##0.###', align: 'right' };
       }
       if (col.type === 'int') {
         // The totals row puts the label "TOTAL" under an integer column.
@@ -978,7 +1192,58 @@ export default function Reports() {
                 >
                   Expenses
                 </button>
+                {/*
+                  The other half of the day: what the sales cost out of the
+                  store. "Stock Usage" totals it per ingredient, "Stock Ledger"
+                  is the movement-by-movement trail behind those totals.
+                */}
+                <button
+                  onClick={() => setReportFormat('stock')}
+                  className={`px-4 py-1.5 text-xs font-semibold rounded-md ${reportFormat === 'stock' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'}`}
+                >
+                  Stock Usage
+                </button>
+                <button
+                  onClick={() => setReportFormat('ledger')}
+                  className={`px-4 py-1.5 text-xs font-semibold rounded-md ${reportFormat === 'ledger' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'}`}
+                >
+                  Stock Ledger
+                </button>
               </div>
+
+              {/*
+                Narrow to one ingredient — "where did the dough go this week".
+                Only on the inventory reports, and only once something has
+                actually moved, so it never appears as an empty control.
+              */}
+              {(reportFormat === 'stock' || reportFormat === 'ledger') && movedIngredients.length > 0 && (
+                <select
+                  value={stockIngredient}
+                  onChange={e => setStockIngredient(e.target.value)}
+                  className="px-3 py-1.5 text-xs font-semibold border border-gray-200 rounded-lg bg-white text-gray-700 max-w-[200px]"
+                >
+                  <option value="">All ingredients</option>
+                  {movedIngredients.map(n => <option key={n} value={n}>{n}</option>)}
+                </select>
+              )}
+
+              {/*
+                Open every order at once — for the reader who wants to scan a
+                whole day's consumption rather than inspect one receipt.
+                Only worth offering when something is actually grouped.
+              */}
+              {reportFormat === 'ledger' && groupedMoves.some(g => g.rows.length > 1) && (
+                <button
+                  onClick={() => setOpenMoveGroups(
+                    openMoveGroups.size > 0
+                      ? new Set()
+                      : new Set(groupedMoves.filter(g => g.rows.length > 1).map(g => g.key))
+                  )}
+                  className="px-3 py-1.5 text-xs font-semibold border border-gray-200 rounded-lg bg-white text-gray-700 hover:bg-gray-50 whitespace-nowrap"
+                >
+                  {openMoveGroups.size > 0 ? 'Collapse all' : 'Expand all'}
+                </button>
+              )}
             </div>
           </div>
 
@@ -1011,6 +1276,26 @@ export default function Reports() {
                       <th className="py-3 px-4">Recorded By</th>
                       <th className="py-3 px-4 text-center">From Drawer</th>
                       <th className="py-3 px-4 text-right text-orange-600">Amount</th>
+                    </>
+                  ) : reportFormat === 'stock' ? (
+                    <>
+                      <th className="py-3 px-4">Ingredient</th>
+                      <th className="py-3 px-4 text-right">Opening</th>
+                      <th className="py-3 px-4 text-right">Used in Sales</th>
+                      <th className="py-3 px-4 text-right">Wasted</th>
+                      <th className="py-3 px-4 text-right">Received</th>
+                      <th className="py-3 px-4 text-right">Closing</th>
+                      <th className="py-3 px-4 text-right text-orange-600">Stock Now</th>
+                    </>
+                  ) : reportFormat === 'ledger' ? (
+                    <>
+                      <th className="py-3 px-4">When</th>
+                      <th className="py-3 px-4">Ingredient</th>
+                      <th className="py-3 px-4">Reason</th>
+                      <th className="py-3 px-4">Order #</th>
+                      <th className="py-3 px-4">Recorded By</th>
+                      <th className="py-3 px-4 text-right">Change</th>
+                      <th className="py-3 px-4 text-right text-orange-600">Balance After</th>
                     </>
                   ) : reportFormat === 'items' ? (
                     <>
@@ -1088,6 +1373,149 @@ export default function Reports() {
                       <td className="py-3 px-4 text-right font-bold text-gray-900">{formatMoney(e.amount)}</td>
                     </tr>
                   ))
+                ) : reportFormat === 'stock' ? (
+                  /*
+                   * Stock Usage — one row per ingredient.
+                   *
+                   * Shows the six figures that answer "did the stock behave
+                   * the way the sales say it should": what we opened with,
+                   * what the sales took, what was thrown away, what came in,
+                   * where that leaves us, and what the shelf actually holds.
+                   * The export carries the full set, prep batches included.
+                   */
+                  filteredUsage.map((r, i) => (
+                    <tr key={`${r.branch_name || ''}-${r.id}`} className={`border-b border-gray-100 ${i % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}`}>
+                      <td className="py-3 px-4 font-medium text-gray-900">
+                        {r.name}
+                        {/* Only when the view spans more than one kitchen —
+                            otherwise it is noise on every row. */}
+                        {multiBranchStock && r.branch_name ? (
+                          <span className="ml-2 text-[10px] font-semibold text-gray-400">{r.branch_name}</span>
+                        ) : null}
+                        {r.is_prepared ? (
+                          <span className="ml-2 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-700 align-middle">PREPPED</span>
+                        ) : null}
+                      </td>
+                      <td className="py-3 px-4 text-right text-gray-500 text-xs">{qty(r.opening_stock)} {r.unit}</td>
+                      <td className="py-3 px-4 text-right text-gray-700">{r.used_in_sales > 0 ? `${qty(r.used_in_sales)} ${r.unit}` : '—'}</td>
+                      <td className="py-3 px-4 text-right text-red-500">{r.wasted > 0 ? `${qty(r.wasted)} ${r.unit}` : '—'}</td>
+                      <td className="py-3 px-4 text-right text-green-600">{r.received > 0 ? `${qty(r.received)} ${r.unit}` : '—'}</td>
+                      <td className="py-3 px-4 text-right text-gray-500 text-xs">{qty(r.closing_stock)} {r.unit}</td>
+                      {/* Red when the shelf is at or under the reorder level. */}
+                      <td className={`py-3 px-4 text-right font-bold ${Number(r.current_stock) <= Number(r.low_stock_threshold || 0) ? 'text-red-600' : 'text-gray-900'}`}>
+                        {qty(r.current_stock)} {r.unit}
+                      </td>
+                    </tr>
+                  ))
+                ) : reportFormat === 'ledger' ? (
+                  /*
+                   * Stock Ledger — the audit trail, newest first.
+                   *
+                   * This is the screen that answers "where did the dough go":
+                   * every movement, with the receipt number of the order that
+                   * caused it, so a figure can be followed back to a sale
+                   * rather than argued about.
+                   */
+                  groupedMoves.map((g) => {
+                    const r = g.first;
+                    const many = g.rows.length > 1;
+                    const open = openMoveGroups.has(g.key);
+                    const chip = (m) => (
+                      <span className={`px-2 py-1 rounded text-[10px] font-bold ${
+                        m.reason === 'sale' ? 'bg-blue-100 text-blue-700'
+                        : m.reason === 'waste' ? 'bg-red-100 text-red-700'
+                        : m.reason === 'purchase' ? 'bg-green-100 text-green-700'
+                        : m.reason === 'void' ? 'bg-gray-200 text-gray-600'
+                        : 'bg-amber-100 text-amber-700'}`}>
+                        {MOVE_REASONS[m.reason] || m.reason}
+                      </span>
+                    );
+
+                    /*
+                     * A single movement needs no summary above it — showing
+                     * one would mean two rows to read where one would do.
+                     */
+                    if (!many) {
+                      return (
+                        <tr key={g.key} className="border-b border-gray-100 hover:bg-gray-50">
+                          <td className="py-3 px-4 text-gray-500 text-xs whitespace-nowrap">{moment(r.created_at).format('MMM D, hh:mm A')}</td>
+                          <td className="py-3 px-4 font-medium text-gray-900 text-xs">
+                            {r.ingredient_name}
+                            {multiBranchStock && r.branch_name ? (
+                              <span className="ml-2 text-[10px] font-semibold text-gray-400">{r.branch_name}</span>
+                            ) : null}
+                          </td>
+                          <td className="py-3 px-4">{chip(r)}</td>
+                          <td className="py-3 px-4 text-gray-600 text-xs">
+                            {r.order_no || <span className="text-gray-300">—</span>}
+                            {r.order_status === 'voided' ? (
+                              <span className="ml-1 text-[9px] font-bold text-red-500">VOID</span>
+                            ) : null}
+                          </td>
+                          <td className="py-3 px-4 text-gray-500 text-xs">{r.staff_name || r.cashier_name || '—'}</td>
+                          {/* The sign is the whole point here: which way it went. */}
+                          <td className={`py-3 px-4 text-right font-semibold ${Number(r.delta) < 0 ? 'text-red-600' : 'text-green-600'}`}>
+                            {Number(r.delta) > 0 ? '+' : ''}{qty(r.delta)} {r.unit}
+                          </td>
+                          <td className="py-3 px-4 text-right text-gray-900">{qty(r.balance_after)} {r.unit}</td>
+                        </tr>
+                      );
+                    }
+
+                    return (
+                      <React.Fragment key={g.key}>
+                        {/*
+                          * The summary row: one act of trade. Clicking it
+                          * opens the ingredients it moved.
+                          */}
+                        <tr
+                          className={`border-b border-gray-100 cursor-pointer ${open ? 'bg-blue-50/60' : 'hover:bg-gray-50'}`}
+                          onClick={() => toggleMoveGroup(g.key)}
+                        >
+                          <td className="py-3 px-4 text-gray-500 text-xs whitespace-nowrap">{moment(r.created_at).format('MMM D, hh:mm A')}</td>
+                          <td className="py-3 px-4 font-semibold text-gray-900 text-xs">
+                            <span className={`inline-block mr-2 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`}>▶</span>
+                            {g.rows.length} ingredients
+                            {multiBranchStock && r.branch_name ? (
+                              <span className="ml-2 text-[10px] font-semibold text-gray-400">{r.branch_name}</span>
+                            ) : null}
+                          </td>
+                          <td className="py-3 px-4">{chip(r)}</td>
+                          <td className="py-3 px-4 text-gray-700 text-xs font-semibold">
+                            {r.order_no || <span className="text-gray-300">—</span>}
+                            {r.order_status === 'voided' ? (
+                              <span className="ml-1 text-[9px] font-bold text-red-500">VOID</span>
+                            ) : null}
+                          </td>
+                          <td className="py-3 px-4 text-gray-500 text-xs">{r.staff_name || r.cashier_name || '—'}</td>
+                          {/*
+                            * No total here, deliberately: the rows underneath
+                            * are grams, pieces and units, and adding them
+                            * would produce a number that means nothing. The
+                            * order's money value is the figure that does.
+                            */}
+                          <td className="py-3 px-4 text-right text-gray-400 text-xs" colSpan={2}>
+                            {r.order_total != null
+                              ? formatMoney(r.order_total)
+                              : <span className="text-gray-300">—</span>}
+                          </td>
+                        </tr>
+                        {open && g.rows.map((m, j) => (
+                          <tr key={`${g.key}-${m.id}-${j}`} className="border-b border-gray-100 bg-gray-50/40 hover:bg-gray-100/60">
+                            <td className="py-2 px-4" />
+                            <td className="py-2 px-4 pl-10 text-gray-700 text-xs">{m.ingredient_name}</td>
+                            <td className="py-2 px-4" />
+                            <td className="py-2 px-4" />
+                            <td className="py-2 px-4 text-gray-400 text-[11px]">{m.note || ''}</td>
+                            <td className={`py-2 px-4 text-right font-semibold text-xs ${Number(m.delta) < 0 ? 'text-red-600' : 'text-green-600'}`}>
+                              {Number(m.delta) > 0 ? '+' : ''}{qty(m.delta)} {m.unit}
+                            </td>
+                            <td className="py-2 px-4 text-right text-gray-700 text-xs">{qty(m.balance_after)} {m.unit}</td>
+                          </tr>
+                        ))}
+                      </React.Fragment>
+                    );
+                  })
                 ) : reportFormat === 'items' ? (
                   // Item Sales view — one row per item sold.
                   lineItems.map((row, i) => (
@@ -1132,6 +1560,8 @@ export default function Reports() {
                   ))
                 )}
                 {(reportFormat === 'items' ? lineItems.length
+                  : reportFormat === 'stock' ? filteredUsage.length
+                  : reportFormat === 'ledger' ? filteredMoves.length
                   : reportFormat === 'expenses' ? expenseDetail.length
                   // Summary now has expense-only days, so it is empty only
                   // when there were neither sales nor payouts.
@@ -1139,11 +1569,18 @@ export default function Reports() {
                   : detailedReport.length) === 0 && (
                   <tr>
                     <td
-                      colSpan={reportFormat === 'summary' ? 7 : reportFormat === 'expenses' ? 6 : reportFormat === 'items' ? 7 : 8}
+                      colSpan={reportFormat === 'summary' ? 7 : reportFormat === 'expenses' ? 6 : reportFormat === 'items' ? 7 : reportFormat === 'stock' || reportFormat === 'ledger' ? 7 : 8}
                       className="py-8 text-center text-gray-400"
                     >
                       {reportFormat === 'expenses'
                         ? 'No expenses recorded for this date range.'
+                        : reportFormat === 'stock' || reportFormat === 'ledger'
+                        // Two quite different reasons for an empty inventory
+                        // report, and the shopkeeper needs to know which.
+                        // Stock moves when an order is rung up, a batch is
+                        // made, or something is binned. A quiet period is the
+                        // usual reason for an empty one.
+                        ? 'No stock movements for this date range.'
                         : 'No orders found for this date range.'}
                     </td>
                   </tr>
