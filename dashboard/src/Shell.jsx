@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import LiveScreen from './LiveScreen';
 import { AuthProvider } from './pos-shims/AuthContext';
 import { POSProvider } from './pos-shims/POSContext';
-import { setMenuBranch } from './pos-shims/api';
+import { setMenuBranch, setStockBranch } from './pos-shims/api';
 import { SettingsProvider } from '@/lib/SettingsContext';
 
 // The POS's own screens, rendered here rather than reimplemented. See
@@ -76,6 +76,12 @@ export default function Shell({ user, onSignOut }) {
   // "choose a branch" state.
   const [branches, setBranches] = useState([]);
   const [menuBranch, setMenuBranchId] = useState(null);
+  /*
+   * The Inventory tab's branch, kept apart from the menu's on purpose:
+   * someone editing the E-18 menu may well want to read Lehtrar Road's
+   * shelves, and tying the two would move one when they chose the other.
+   */
+  const [stockBranch, setStockBranchId] = useState(null);
 
   useEffect(() => {
     fetch('/api/branches', { credentials: 'include' })
@@ -85,6 +91,7 @@ export default function Shell({ user, onSignOut }) {
         const list = Array.isArray(rows) ? rows : [];
         setBranches(list);
         setMenuBranchId(prev => (prev != null ? prev : (list[0] ? list[0].id : null)));
+        setStockBranchId(prev => (prev != null ? prev : (list[0] ? list[0].id : null)));
       });
   }, []);
 
@@ -92,6 +99,7 @@ export default function Shell({ user, onSignOut }) {
   // right shop. Done in the body (not an effect) because a child's effects run
   // before the parent's, and the children are what read this.
   setMenuBranch(menuBranch);
+  setStockBranch(stockBranch);
 
   const onBranchTab = PER_BRANCH_MENU.has(tab);
 
@@ -205,9 +213,38 @@ export default function Shell({ user, onSignOut }) {
               <div style={{
                 background: '#EFF6FF', borderBottom: '1px solid #BFDBFE',
                 color: '#1E40AF', padding: '9px 20px', fontSize: 13,
+                display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
               }}>
-                Showing what the branches have sent up. {active.label} is recorded
-                at the till, so it cannot be changed from here.
+                {/*
+                  Inventory alone gets a picker. Expenses and shifts carry the
+                  branch on every row and read sensibly together; stock does
+                  not — two shops' ingredient lists interleaved look like one
+                  list with everything duplicated.
+                */}
+                {tab === 'inventory' && branches.length > 1 && (
+                  <select
+                    value={stockBranch ?? ''}
+                    onChange={e => setStockBranchId(Number(e.target.value))}
+                    style={{
+                      padding: '5px 10px', borderRadius: 8, fontSize: 13,
+                      fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit',
+                      background: '#1E40AF', color: '#FFFFFF', border: '1px solid #1E40AF',
+                    }}
+                  >
+                    {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                  </select>
+                )}
+                <span>
+                  {tab === 'inventory'
+                    ? (() => {
+                        const name = (branches.find(b => b.id === stockBranch) || {}).name;
+                        return `Showing the ${name || 'branch'} kitchen's shelves, as
+                          that till last sent them. Stock is counted at the till,
+                          so it cannot be changed from here.`;
+                      })()
+                    : `Showing what the branches have sent up. ${active.label} is
+                       recorded at the till, so it cannot be changed from here.`}
+                </span>
               </div>
             )}
 
@@ -231,7 +268,12 @@ export default function Shell({ user, onSignOut }) {
                  * shops remounts the screen and it reloads that branch's menu or
                  * deals rather than showing the previous one's.
                  */
-                <div className="pos-screen" key={onBranchTab ? `${tab}:${menuBranch}` : tab}>
+                <div
+                  className="pos-screen"
+                  key={onBranchTab ? `${tab}:${menuBranch}`
+                    : tab === 'inventory' ? `inventory:${stockBranch}`
+                    : tab}
+                >
                   <active.Screen />
                 </div>
               )}

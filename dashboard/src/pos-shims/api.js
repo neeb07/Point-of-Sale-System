@@ -171,9 +171,26 @@ export const staffAPI = {
   me: () => request('GET', '/auth/me'),
 };
 
+/*
+ * Which branch's shelves the Inventory tab is showing.
+ *
+ * Stock is the one thing that is genuinely different at each site: a shop
+ * low on cheese says nothing about the other, and the two are not comparable,
+ * let alone addable. Listing both at once produced the obvious confusion —
+ * every ingredient appearing twice, with no way to tell which kitchen either
+ * row belonged to. So the dashboard shows one branch at a time, the same way
+ * the Menu tab does.
+ *
+ * Set from Shell before the screen renders; see setMenuBranch below for why
+ * this is a module-level value rather than a prop.
+ */
+let currentStockBranch = null;
+export const setStockBranch = (id) => { currentStockBranch = id == null ? null : Number(id); };
+
 export const inventoryAPI = {
-  getAll: () => request('GET', '/inventory'),
-  lowStock: () => request('GET', '/inventory').then(
+  // `branch` (not `branch_id`) is what the branch-data routes scope on.
+  getAll: () => request('GET', `/inventory${qs({ branch: currentStockBranch })}`),
+  lowStock: () => request('GET', `/inventory${qs({ branch: currentStockBranch })}`).then(
     rows => rows.filter(r => Number(r.stock) <= Number(r.low_stock_threshold))),
   create: readOnly('Stock'),
   updateStock: readOnly('Stock'),
