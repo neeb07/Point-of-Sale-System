@@ -305,6 +305,7 @@ router.get('/inventory', requireUser, async (req, res) => {
     res.json(await db.q(`
       SELECT i.local_id AS id, i.name, i.unit, i.stock,
              i.low_stock_threshold, i.cost_per_unit,
+             COALESCE(i.is_prepared, 0) AS is_prepared,
              i.branch_id, b.name AS branch_name
         FROM ingredients i
         LEFT JOIN branches b ON b.id = i.branch_id

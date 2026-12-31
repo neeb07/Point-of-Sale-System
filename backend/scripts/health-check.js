@@ -193,7 +193,7 @@ try {
     const push = require('../sync/push');
     const ps = push.status();
     check('sales queue is draining', ps.queue_depth === 0 ? 'OK' : (ps.queue_depth > 50 ? 'FAIL' : 'WARN'),
-      `${ps.queue_depth} waiting (orders ${ps.pending.orders}, shifts ${ps.pending.shifts}, expenses ${ps.pending.expenses})`);
+      `${ps.queue_depth} waiting (orders ${ps.pending.orders}, shifts ${ps.pending.shifts}, expenses ${ps.pending.expenses}, stock moves ${ps.pending.stock_moves})`);
     /*
      * How long the queue has been stuck, from the rows themselves.
      *

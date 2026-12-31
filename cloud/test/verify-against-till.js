@@ -144,7 +144,7 @@ function diff(a, b, label) {
       await createSchema(db);
       // Wipe: this is a verification run, and a comparison against leftovers
       // from a previous run would prove nothing.
-      await db.run('TRUNCATE order_items, orders, shifts, expenses, staff, ingredients, live_status, sync_cursor, sessions, users, branches RESTART IDENTITY CASCADE');
+      await db.run('TRUNCATE order_items, orders, shifts, expenses, staff, ingredients, stock_moves, live_status, sync_cursor, sessions, users, branches RESTART IDENTITY CASCADE');
       await db.run('INSERT INTO branches (id,name,api_key_hash) VALUES (?,?,?)', [1,'E-18 Branch','${sha(KEY_1)}']);
       await db.run('INSERT INTO branches (id,name,api_key_hash) VALUES (?,?,?)', [2,'CBR Town Branch','${sha(KEY_2)}']);
       await db.run('INSERT INTO users (email,password_hash,name,role) VALUES (?,?,?,?)',
@@ -189,6 +189,10 @@ function diff(a, b, label) {
   ok('staff and stock arrived too',
      cloudQuery('SELECT COUNT(*)::int AS n FROM staff')[0].n > 0 &&
      cloudQuery('SELECT COUNT(*)::int AS n FROM ingredients')[0].n > 0);
+  const localMoves = db.prepare('SELECT COUNT(*) n FROM stock_moves').get().n;
+  const cloudMoves = cloudQuery('SELECT COUNT(*)::int AS n FROM stock_moves')[0].n;
+  console.log(`   till ${localMoves} stock movements -> cloud ${cloudMoves}`);
+  ok('every stock movement arrived', cloudMoves === localMoves);
 
   console.log();
   console.log('=== REPORTS MATCH THE TILL, FIELD BY FIELD ===');
@@ -197,7 +201,11 @@ function diff(a, b, label) {
   const RANGE = 'from=2026-01-01&to=2026-12-31';
   const ENDPOINTS = ['kpi', 'revenue-over-time', 'top-items', 'by-category',
     'hourly-heatmap', 'cashier-performance', 'detailed', 'line-items',
-    'expenses-by-category', 'expenses-detail', 'daily'];
+    'expenses-by-category', 'expenses-detail', 'daily',
+    // The inventory pair. Their Postgres port is the most rewritten of the
+    // lot — three LATERAL joins standing in for three prepared statements —
+    // so it is the likeliest to still run and return a different number.
+    'ingredient-usage', 'ingredient-moves'];
 
   const mismatches = [];
   for (const ep of ENDPOINTS) {
@@ -254,6 +262,69 @@ function diff(a, b, label) {
   ok("CBR's item joined to CBR's order", cloudQuery(`
     SELECT o.branch_id FROM order_items oi JOIN orders o ON o.id = oi.order_id
      WHERE oi.branch_id = 2 AND oi.local_id = 1`)[0].branch_id === 2);
+
+  console.log();
+  console.log('=== A SALE REACHES THE DASHBOARD\'S INVENTORY ===');
+  /*
+   * The sections above compare whatever history the copied database happened
+   * to hold. This rings up a real sale and follows one ingredient all the way
+   * through: till recipe -> till ledger -> push -> cloud -> dashboard report.
+   * It is the only check here that exercises the whole chain end to end, and
+   * the one that would have caught the ledger simply never being pushed.
+   */
+  const recipeLine = db.prepare(`
+    SELECT r.menu_item_id, r.variant_id, m.name, m.price,
+           ri.ingredient_id, ri.quantity_required, i.name AS ing_name, i.unit
+      FROM recipes r
+      JOIN menu_items m ON m.id = r.menu_item_id AND m.active = 1
+      JOIN recipe_ingredients ri ON ri.recipe_id = r.id
+      JOIN ingredients i ON i.id = ri.ingredient_id
+     ORDER BY r.id LIMIT 1
+  `).get();
+
+  if (!recipeLine) {
+    console.log('   no recipes on this database — skipping (import them to cover this)');
+  } else {
+    const price = recipeLine.variant_id
+      ? db.prepare('SELECT price FROM item_variants WHERE id=?').get(recipeLine.variant_id).price
+      : recipeLine.price;
+    const beforeMoves = db.prepare('SELECT COUNT(*) n FROM stock_moves').get().n;
+
+    await tillCall('POST', '/orders', T, {
+      items: [{ id: recipeLine.menu_item_id, variant_id: recipeLine.variant_id || null,
+                name: recipeLine.name, price: price || 100, quantity: 3 }],
+      payment_method: 'Cash', order_type: 'Takeaway',
+    });
+    const afterMoves = db.prepare('SELECT COUNT(*) n FROM stock_moves').get().n;
+    ok('the sale wrote movements on the till', afterMoves > beforeMoves);
+
+    const pushed = await syncUntilDone();
+    ok('the push carried them up', pushed.ok === true && push.status().queue_depth === 0);
+
+    const expected = Number(recipeLine.quantity_required) * 3;
+    const tillUsage = (await tillCall('GET', `/reports/ingredient-usage?${RANGE}`, T)).body
+      .find(r => r.id === recipeLine.ingredient_id);
+    const cloudUsage = (await cloudCall('GET', `/reports/ingredient-usage?${RANGE}&branch=1`)).body
+      .find(r => r.id === recipeLine.ingredient_id);
+    console.log(`   ${recipeLine.ing_name}: till used ${tillUsage && tillUsage.used_in_sales}` +
+                `, cloud used ${cloudUsage && cloudUsage.used_in_sales} ${recipeLine.unit}`);
+    ok('the dashboard reports the same consumption as the till',
+       cloudUsage && tillUsage && Math.abs(cloudUsage.used_in_sales - expected) < 0.001
+       && Math.abs(tillUsage.used_in_sales - expected) < 0.001);
+    ok('and the same level on the shelf',
+       cloudUsage && tillUsage && Math.abs(cloudUsage.current_stock - tillUsage.current_stock) < 0.001);
+    ok('and the same closing figure',
+       cloudUsage && tillUsage && Math.abs(cloudUsage.closing_stock - tillUsage.closing_stock) < 0.001);
+
+    const cloudLedger = (await cloudCall('GET', `/reports/ingredient-moves?${RANGE}&branch=1`)).body
+      .filter(m => m.ingredient_name === recipeLine.ing_name && m.reason === 'sale');
+    ok('the movement is in the dashboard ledger', cloudLedger.length > 0);
+    ok('carrying the receipt number the customer was handed',
+       cloudLedger.length > 0 && /^E-18-\d{3,}$/.test(String(cloudLedger[0].order_no)),
+       );
+    console.log(`   newest cloud ledger row: ${cloudLedger[0] && cloudLedger[0].order_no} ` +
+                `${cloudLedger[0] && cloudLedger[0].delta} ${cloudLedger[0] && cloudLedger[0].unit}`);
+  }
 
   console.log();
   console.log('=== LIVE HEARTBEAT ===');

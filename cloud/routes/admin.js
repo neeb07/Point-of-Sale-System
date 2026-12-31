@@ -42,7 +42,17 @@ const { requireUser } = require('../middleware/session');
  * alone. Named here, once, so the export and the reset can never disagree
  * about what "everything" means.
  */
-const CLEARED = ['order_items', 'orders', 'shifts', 'expenses', 'customers', 'live_status', 'sync_cursor'];
+const CLEARED = [
+  'order_items', 'orders', 'shifts', 'expenses', 'customers',
+  // The stock ledger is history, not set-up: each row explains where one
+  // quantity went on one day. Clearing the orders and keeping it would leave
+  // movements pointing at sales that no longer exist — and the till's own
+  // reset clears it, so leaving it here would also put the two out of step.
+  // The ingredient LEVELS survive, in `ingredients` below, exactly as the
+  // till's reset keeps them.
+  'stock_moves',
+  'live_status', 'sync_cursor',
+];
 
 /** Named so the screen can say what survives without the list drifting from the code. */
 const KEPT = [

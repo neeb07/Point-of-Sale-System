@@ -227,10 +227,49 @@ CREATE TABLE IF NOT EXISTS ingredients (
   stock       DOUBLE PRECISION,
   low_stock_threshold DOUBLE PRECISION,
   cost_per_unit DOUBLE PRECISION,
+  -- Bought in, or made in the kitchen. Carried so the dashboard can tell a
+  -- sack of flour from the dough made out of it.
+  is_prepared INTEGER DEFAULT 0,
   received_at BIGINT NOT NULL,
   UNIQUE (branch_id, local_id)
 );
 CREATE INDEX IF NOT EXISTS idx_ingredients_branch ON ingredients(branch_id);
+
+-- ----------------------------------------------------------- stock ledger --
+-- Every change to every ingredient level, as the till recorded it: the reason,
+-- the quantity, and the order that caused it. Without this the dashboard can
+-- show what the stock IS but never where it went, which is the question an
+-- owner actually asks.
+--
+-- Deliberately NOT foreign-keyed to ingredients or orders. The till sends its
+-- own ids and they are joined on (branch_id, local_id) at read time, so a
+-- movement that arrives before the ingredient row or the order it refers to is
+-- stored rather than refused -- the same reason a shift id is a plain value
+-- here.
+CREATE TABLE IF NOT EXISTS stock_moves (
+  id                  SERIAL PRIMARY KEY,
+  branch_id           INTEGER NOT NULL,
+  local_id            INTEGER NOT NULL,
+  ingredient_local_id INTEGER,
+  delta               DOUBLE PRECISION,
+  balance_after       DOUBLE PRECISION,
+  reason              TEXT,
+  ref_type            TEXT,
+  ref_id              INTEGER,
+  note                TEXT,
+  staff_id            INTEGER,
+  staff_name          TEXT,
+  created_at          TEXT,
+  received_at         BIGINT NOT NULL,
+  UNIQUE (branch_id, local_id)
+);
+-- The reports read by branch and date, and drill down by ingredient.
+CREATE INDEX IF NOT EXISTS idx_stock_moves_branch_when
+  ON stock_moves(branch_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_stock_moves_branch_ing
+  ON stock_moves(branch_id, ingredient_local_id);
+CREATE INDEX IF NOT EXISTS idx_stock_moves_order
+  ON stock_moves(branch_id, ref_type, ref_id);
 
 -- ------------------------------------------------------------ sync cursor --
 -- Read by the dashboard, not by the sync. A report that silently omits the
@@ -405,6 +444,10 @@ CREATE TABLE IF NOT EXISTS branch_menu_version (
 -- can show it. A till that was accidentally downgraded is then visible at a
 -- glance rather than discovered from a missing button.
 ALTER TABLE live_status ADD COLUMN IF NOT EXISTS app_version TEXT;
+
+-- Bought in, or made in the kitchen. Added for projects created before the
+-- ingredients table carried it; CREATE TABLE above has it for new ones.
+ALTER TABLE ingredients ADD COLUMN IF NOT EXISTS is_prepared INTEGER DEFAULT 0;
 
 -- ----------------------------------------------------------------- payroll --
 --

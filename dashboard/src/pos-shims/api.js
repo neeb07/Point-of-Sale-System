@@ -77,6 +77,16 @@ export const reportsAPI = {
   expensesByCategory: (p) => request('GET', `/reports/expenses-by-category${qs(p)}`),
   expensesDetail: (p) => request('GET', `/reports/expenses-detail${qs(p)}`),
   daily: (p) => request('GET', `/reports/daily${qs(p)}`),
+  /*
+   * Stock usage and the stock ledger, per branch.
+   *
+   * The till pushes its ledger up with its sales, so these answer from the
+   * cloud's own copy. Pass `branch` the same way the sales reports do and the
+   * whole Reports screen — charts, tables and the Excel export — describes one
+   * branch's kitchen at a time.
+   */
+  ingredientUsage: (p) => request('GET', `/reports/ingredient-usage${qs(p)}`),
+  ingredientMoves: (p) => request('GET', `/reports/ingredient-moves${qs(p)}`),
 };
 
 export const branchesAPI = {

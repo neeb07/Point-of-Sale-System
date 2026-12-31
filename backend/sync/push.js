@@ -91,11 +91,34 @@ const pendingExpensesStmt = db.prepare(`
   SELECT * FROM expenses WHERE sync_state = 'pending' ORDER BY id ASC LIMIT ?
 `);
 
+/*
+ * Stock movements — the ledger, pushed like a sale rather than like a level.
+ *
+ * `ingredients` goes up whole every few minutes because a stock *level* is
+ * self-correcting: a missed send is fixed by the next one. The ledger is the
+ * opposite. It is append-only history, each row explaining where one quantity
+ * went, and a row that never arrives leaves a permanent hole that no later
+ * push can fill — the dashboard would show a count dropping with nothing to
+ * account for it. So it earns a sync_state and the same confirmed-200
+ * contract the sales get.
+ *
+ * `ingredient_id` and `ref_id` go up as the till's own ids. The cloud stores
+ * them as plain values and joins on (branch_id, local_id), so a movement may
+ * arrive before the ingredient row or the order it refers to without being
+ * rejected — the same reason a shift id is not a foreign key up there.
+ */
+const pendingStockMovesStmt = db.prepare(`
+  SELECT id, ingredient_id, delta, balance_after, reason, ref_type, ref_id,
+         note, staff_id, staff_name, created_at
+    FROM stock_moves WHERE sync_state = 'pending' ORDER BY id ASC LIMIT ?
+`);
+
 const countPending = db.prepare(`
   SELECT
     (SELECT COUNT(*) FROM orders   WHERE sync_state = 'pending') AS orders,
     (SELECT COUNT(*) FROM shifts   WHERE sync_state = 'pending') AS shifts,
-    (SELECT COUNT(*) FROM expenses WHERE sync_state = 'pending') AS expenses
+    (SELECT COUNT(*) FROM expenses WHERE sync_state = 'pending') AS expenses,
+    (SELECT COUNT(*) FROM stock_moves WHERE sync_state = 'pending') AS stock_moves
 `);
 
 function markSynced(table, ids) {
@@ -109,7 +132,7 @@ function markSynced(table, ids) {
   ).run(...safe);
 }
 
-async function postBatch(config, table, rows) {
+async function postBatch(config, table, rows, extra) {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
   try {
@@ -119,7 +142,7 @@ async function postBatch(config, table, rows) {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${config.apiKey}`,
       },
-      body: JSON.stringify({ table, rows }),
+      body: JSON.stringify({ table, rows, ...extra }),
       signal: abort.signal,
     });
 
@@ -161,20 +184,24 @@ async function syncOnce() {
    * counts against the partial sync indexes.
    */
   const pending = countPending.get();
-  if (pending.orders + pending.shifts + pending.expenses === 0) {
-    return { ok: true, sent: { orders: 0, shifts: 0, expenses: 0 }, idle: true };
+  if (pending.orders + pending.shifts + pending.expenses + pending.stock_moves === 0) {
+    return { ok: true, sent: { orders: 0, shifts: 0, expenses: 0, stock_moves: 0 }, idle: true };
   }
 
   state.running = true;
   state.lastAttemptMs = Date.now();
 
-  const sent = { orders: 0, shifts: 0, expenses: 0 };
+  const sent = { orders: 0, shifts: 0, expenses: 0, stock_moves: 0 };
 
   try {
     for (const [table, stmt] of [
       ['shifts', pendingShiftsStmt],
       ['orders', pendingOrdersStmt],
       ['expenses', pendingExpensesStmt],
+      // Last, after the orders their sale rows point at — not required (the
+      // cloud joins on local ids precisely so order does not matter), but it
+      // keeps the cloud coherent at every moment in between.
+      ['stock_moves', pendingStockMovesStmt],
     ]) {
       // Loop so a large backlog drains over several batches in one pass rather
       // than waiting five minutes per hundred rows.
@@ -199,6 +226,26 @@ async function syncOnce() {
         sent[table] += rows.length;
 
         if (rows.length < BATCH_SIZE) break;
+      }
+    }
+
+    /*
+     * A movement went up, so send the levels with it.
+     *
+     * Stock levels normally ride the five-minute reference push, which is
+     * right for a figure that drifts slowly. But the dashboard shows the
+     * ledger and the level side by side, and a ledger row that arrives four
+     * minutes before the level it produced makes the two disagree on screen —
+     * the owner reads that as the report being wrong. Fifty-odd ingredient
+     * rows is a few kilobytes, and only a till that actually consumed
+     * something pays for it.
+     */
+    if (sent.stock_moves > 0) {
+      const levels = await pushIngredients();
+      if (!levels.ok) {
+        state.consecutiveFailures += 1;
+        state.lastError = levels.error;
+        return { ok: false, error: levels.error, sent };
       }
     }
 
@@ -227,7 +274,9 @@ const allStaffStmt = db.prepare(
   'SELECT id, name, role, color, active FROM staff'
 );
 const allIngredientsStmt = db.prepare(
-  'SELECT id, name, unit, stock, low_stock_threshold, cost_per_unit FROM ingredients'
+  // is_prepared travels so the dashboard can tell a sack of flour from the
+  // dough made out of it, the same way the till's own screens do.
+  'SELECT id, name, unit, stock, low_stock_threshold, cost_per_unit, is_prepared FROM ingredients'
 );
 const allCustomersStmt = db.prepare(`
   SELECT id, name, phone, address, order_count, total_spent, first_order_at, last_order_at
@@ -237,13 +286,58 @@ const allCustomersStmt = db.prepare(`
 /** Longer than the sales cadence: these barely change, and a stale stock figure costs nothing. */
 const REFERENCE_INTERVAL_MS = 5 * 60 * 1000;
 
+/**
+ * The stock levels on their own.
+ *
+ * Split out of pushReference so the sales pass can send them the moment the
+ * ledger moves, without also re-sending the staff list and the customer book
+ * thirty seconds apart all evening.
+ */
+async function pushIngredients() {
+  const config = syncConfig();
+  if (!config) return { ok: true, skipped: 'not paired' };
+
+  const rows = allIngredientsStmt.all();
+
+  /*
+   * Say so when this is the whole list, so the cloud can drop what is gone.
+   *
+   * An ingredient deleted here simply stops being sent, and the cloud's upsert
+   * has no way to tell "gone" from "not in this batch" — so a retired
+   * ingredient kept its last stock figure on the dashboard forever. After the
+   * opening reset that was glaring: every real ingredient read zero and the
+   * one nobody uses any more was the only number on the screen.
+   *
+   * Only claimed when the entire list genuinely fits in one request. If it ever
+   * has to be chunked the flag is dropped, because a cloud that pruned on the
+   * first chunk of three would delete two thirds of the shop's stock.
+   */
+  const complete = rows.length <= BATCH_SIZE;
+
+  for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+    const result = await postBatch(
+      config, 'ingredients', rows.slice(i, i + BATCH_SIZE),
+      complete ? { complete: true } : undefined);
+    if (!result.ok) return { ok: false, error: result.error };
+  }
+  return { ok: true };
+}
+
 async function pushReference() {
   const config = syncConfig();
   if (!config) return { skipped: 'not paired' };
 
+  // Stock goes through pushIngredients rather than the loop below, so the
+  // "this is the whole list" flag is set in exactly one place. Two copies of
+  // that decision is how one of them ends up wrong.
+  const levels = await pushIngredients();
+  if (!levels.ok) {
+    state.lastError = levels.error;
+    return { ok: false, error: levels.error };
+  }
+
   for (const [table, stmt] of [
     ['staff', allStaffStmt],
-    ['ingredients', allIngredientsStmt],
     ['customers', allCustomersStmt],
   ]) {
     const rows = stmt.all();
@@ -304,7 +398,7 @@ function start() {
 function status() {
   const pending = countPending.get();
   return {
-    queue_depth: pending.orders + pending.shifts + pending.expenses,
+    queue_depth: pending.orders + pending.shifts + pending.expenses + pending.stock_moves,
     pending: pending,
     push_last_success_at: state.lastSuccessMs ? new Date(state.lastSuccessMs).toISOString() : null,
     push_last_error: state.lastError,
@@ -328,4 +422,4 @@ async function syncAll() {
   return sales;
 }
 
-module.exports = { start, syncOnce, syncAll, pushReference, status, BATCH_SIZE };
+module.exports = { start, syncOnce, syncAll, pushReference, pushIngredients, status, BATCH_SIZE };

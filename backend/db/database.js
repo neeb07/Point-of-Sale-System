@@ -690,6 +690,9 @@ db.exec(`
     staff_id INTEGER DEFAULT NULL,
     staff_name TEXT DEFAULT NULL,
     created_at DATETIME DEFAULT (datetime('now', 'localtime')),
+    -- Pushed to the cloud like a sale, not like a stock level: the ledger is
+    -- append-only and a lost row cannot be reconstructed from a later one.
+    sync_state TEXT DEFAULT 'pending',
     FOREIGN KEY (ingredient_id) REFERENCES ingredients(id) ON DELETE CASCADE
   );
 
@@ -698,6 +701,16 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_stock_moves_when ON stock_moves(created_at);
   CREATE INDEX IF NOT EXISTS idx_prep_ri_recipe   ON prep_recipe_ingredients(prep_recipe_id);
 `);
+
+/*
+ * The ledger joins the sync queue.
+ *
+ * Existing movements default to 'pending', so a till that has been trading
+ * backfills its whole stock history to the dashboard on the next push rather
+ * than starting the owner's view from today.
+ */
+try { db.exec("ALTER TABLE stock_moves ADD COLUMN sync_state TEXT DEFAULT 'pending';"); } catch(e) {}
+try { db.exec("CREATE INDEX IF NOT EXISTS idx_stock_moves_sync ON stock_moves(sync_state) WHERE sync_state = 'pending';"); } catch(e) {}
 
 // Bought in, or made in the kitchen. Only affects how it is grouped and
 // whether it can be produced; stock behaves identically either way.

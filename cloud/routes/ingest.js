@@ -104,7 +104,24 @@ const EXPENSE_COLS = [
 // Note what is absent: the PIN, hashed or otherwise. It is of no use to the
 // dashboard, and every copy of a credential is another place it can leak from.
 const STAFF_COLS = ['name', 'role', 'color', 'active'];
-const INGREDIENT_COLS = ['name', 'unit', 'stock', 'low_stock_threshold', 'cost_per_unit'];
+const INGREDIENT_COLS = ['name', 'unit', 'stock', 'low_stock_threshold', 'cost_per_unit', 'is_prepared'];
+/*
+ * The stock ledger.
+ *
+ * `ingredient_local_id` and `ref_id` are the till's own ids, stored unchanged
+ * and joined on (branch_id, local_id) at read time rather than remapped here.
+ * That is what lets a movement arrive before the ingredient row or the order
+ * it refers to: there is nothing to resolve, so there is nothing to reject.
+ *
+ * Every column is refreshed on conflict even though a movement is never
+ * edited, because a resend of an unchanged row must be free — that is the
+ * whole idempotency contract — and a narrower update list is just a thing to
+ * get wrong later.
+ */
+const STOCK_MOVE_COLS = [
+  'ingredient_local_id', 'delta', 'balance_after', 'reason', 'ref_type',
+  'ref_id', 'note', 'staff_id', 'staff_name', 'created_at',
+];
 const CUSTOMER_COLS = [
   'name', 'phone', 'address', 'order_count', 'total_spent',
   'first_order_at', 'last_order_at',
@@ -164,6 +181,45 @@ async function ingestOrders(client, branchId, rows, receivedAt) {
       quantity = EXCLUDED.quantity, is_deal = EXCLUDED.is_deal,
       variant_id = EXCLUDED.variant_id, category = EXCLUDED.category
   `, params);
+}
+
+const INGREDIENT_VALUES = (r) => [
+  str(r.name), str(r.unit), num(r.stock), num(r.low_stock_threshold),
+  num(r.cost_per_unit), num(r.is_prepared),
+];
+
+/**
+ * Stock levels, and what is no longer stock at all.
+ *
+ * The upsert half is ordinary. The DELETE is the part worth reading.
+ *
+ * A till pushes its whole ingredient list and knows nothing about what it used
+ * to have — an ingredient the shopkeeper retired simply stops being sent. The
+ * upsert cannot tell that from "not in this batch", so the retired row kept
+ * its last stock figure here forever. After the opening reset that was
+ * glaring: every real ingredient reading zero, and the one nobody uses any
+ * more showing the only number on the dashboard.
+ *
+ * So the till marks a push `complete` when the entire list fits in one
+ * request, and only then is anything outside it removed. The guard is
+ * load-bearing in both directions: without the flag a chunked push would make
+ * the cloud delete most of the shop's stock, and the till drops the flag the
+ * moment it has to chunk. An empty `rows` never reaches here — the route
+ * answers early — so this cannot be used to wipe a branch by sending nothing.
+ */
+async function ingestIngredients(client, branchId, rows, receivedAt, opts = {}) {
+  const { sql, params } = buildUpsert(
+    'ingredients', INGREDIENT_COLS, rows, INGREDIENT_VALUES, receivedAt, branchId);
+  await client.query(sql, params);
+
+  if (opts.complete) {
+    const keep = rows.map(r => num(r.id)).filter(id => id != null);
+    if (keep.length) {
+      await client.query(
+        'DELETE FROM ingredients WHERE branch_id = $1 AND local_id <> ALL($2::int[])',
+        [branchId, keep]);
+    }
+  }
 }
 
 /** The simple tables: one multi-row upsert, no children to remap. */
@@ -227,8 +283,20 @@ const HANDLERS = {
     str(r.name), str(r.role), str(r.color), num(r.active),
   ], "staff.origin <> 'cloud'", dropDeletedStaff),
 
-  ingredients: simpleIngest('ingredients', INGREDIENT_COLS, r => [
-    str(r.name), str(r.unit), num(r.stock), num(r.low_stock_threshold), num(r.cost_per_unit),
+  ingredients: ingestIngredients,
+
+  /*
+   * Where the stock went, movement by movement.
+   *
+   * Unlike `ingredients` above — a level, which the next push corrects — this
+   * is append-only history. The till gives it a sync_state and the same
+   * confirmed-200 contract as a sale, because a movement that never arrives
+   * leaves a hole no later push can fill.
+   */
+  stock_moves: simpleIngest('stock_moves', STOCK_MOVE_COLS, r => [
+    num(r.ingredient_id), num(r.delta), num(r.balance_after), str(r.reason),
+    str(r.ref_type), num(r.ref_id), str(r.note), num(r.staff_id),
+    str(r.staff_name), str(r.created_at),
   ]),
 
   // The delivery customer book. Counts and totals are maintained by the till as
@@ -267,7 +335,11 @@ router.post('/batch', requireBranch, async (req, res) => {
     const receivedAt = Date.now();
 
     await db.tx(async (client) => {
-      await handler(client, req.branch.id, rows, receivedAt);
+      await handler(client, req.branch.id, rows, receivedAt, {
+        // Only the ingredients handler reads this. Taken from the body rather
+        // than a query parameter so it travels with the rows it describes.
+        complete: req.body.complete === true,
+      });
       await client.query(`
         INSERT INTO sync_cursor (branch_id, table_name, rows_received, last_synced_ms)
         VALUES ($1, $2, $3, $4)

@@ -711,4 +711,218 @@ router.get('/expenses-detail', requireUser, async (req, res) => {
   }
 });
 
+/* ===================================================== inventory reports = */
+/*
+ * Where the stock went — the cloud's copy of the till's two inventory reports.
+ *
+ * Same contract as the sales reports above: kept as textually close to
+ * `backend/routes/reports.js` as the dialect allows, and guarded by the same
+ * field-by-field comparison in `cloud/test/verify-against-till.js`.
+ *
+ * Three things are specific to being the cloud:
+ *
+ *   - The ledger is joined to ingredients and orders on the till's own ids,
+ *     `(branch_id, local_id)`, because the till's ids are all the cloud has.
+ *   - The report reads `local_id` back out as `id` and as the order number, so
+ *     a row here is the same row the shopkeeper sees on the till.
+ *   - Opening and closing levels are computed in SQL rather than with a query
+ *     per ingredient. The till can afford fifty tiny reads against a local
+ *     file; fifty round trips to a database in another country is a timeout.
+ */
+
+/** CLOUD: narrow the ledger to one branch. */
+function scopeMoves(req, alias = 'sm') {
+  const pinned = req.user && req.user.branchId;
+  const branch = pinned || Number(req.query.branch) || null;
+  if (!branch) return { sql: '', params: [] };
+  return { sql: ` AND ${alias}.branch_id = ?`, params: [branch] };
+}
+
+/**
+ * Ingredient usage over the period, one row per ingredient.
+ *
+ * The three LATERAL joins are the port of what the till does with three
+ * separate prepared statements: the period's sums, the level before the period
+ * opened, and — when nothing was recorded before it — the first movement
+ * inside it, whose balance less its own delta is the level the period started
+ * from. Without that last one an ingredient first touched mid-period reports
+ * an opening of zero and an impossible "received".
+ *
+ * Ordered by the till's `local_id`, not the cloud's `id`: the till's id is the
+ * true order the movements happened in, and the cloud's is the order they
+ * happened to arrive in.
+ */
+router.get('/ingredient-usage', requireUser, async (req, res) => {
+  const { from, to } = getDateRange(req);
+  const scope = scopeMoves(req, 'i');
+
+  try {
+    const rows = await db.q(`
+      SELECT
+        i.local_id                 AS id,
+        i.name,
+        i.unit,
+        COALESCE(i.is_prepared, 0) AS is_prepared,
+        i.stock                    AS current_stock,
+        i.low_stock_threshold,
+        br.name                    AS branch_name,
+        COALESCE(agg.used_in_sales, 0)::float8       AS used_in_sales,
+        COALESCE(agg.returned_from_voids, 0)::float8 AS returned_from_voids,
+        COALESCE(agg.wasted, 0)::float8              AS wasted,
+        COALESCE(agg.used_in_prep, 0)::float8        AS used_in_prep,
+        COALESCE(agg.made_in_prep, 0)::float8        AS made_in_prep,
+        COALESCE(agg.received, 0)::float8            AS received,
+        COALESCE(agg.corrections, 0)::float8         AS corrections,
+        COALESCE(agg.net_change, 0)::float8          AS net_change,
+        COALESCE(agg.movements, 0)::int              AS movements,
+        lvl_before.balance_after                         AS level_before,
+        lvl_first.balance_after                          AS first_balance,
+        lvl_first.delta                                  AS first_delta
+      FROM ingredients i
+      LEFT JOIN branches br ON br.id = i.branch_id
+      LEFT JOIN LATERAL (
+        SELECT
+          SUM(CASE WHEN sm.reason = 'sale'       THEN -sm.delta ELSE 0 END) AS used_in_sales,
+          SUM(CASE WHEN sm.reason = 'void'       THEN  sm.delta ELSE 0 END) AS returned_from_voids,
+          SUM(CASE WHEN sm.reason = 'waste'      THEN -sm.delta ELSE 0 END) AS wasted,
+          SUM(CASE WHEN sm.reason = 'batch_out'  THEN -sm.delta ELSE 0 END) AS used_in_prep,
+          SUM(CASE WHEN sm.reason = 'batch_in'   THEN  sm.delta ELSE 0 END) AS made_in_prep,
+          SUM(CASE WHEN sm.reason = 'purchase'   THEN  sm.delta ELSE 0 END) AS received,
+          SUM(CASE WHEN sm.reason = 'correction' THEN  sm.delta ELSE 0 END) AS corrections,
+          SUM(sm.delta) AS net_change,
+          COUNT(*)      AS movements
+        FROM stock_moves sm
+        WHERE sm.branch_id = i.branch_id
+          AND sm.ingredient_local_id = i.local_id
+          AND sm.created_at::date BETWEEN ?::date AND ?::date
+      ) agg ON TRUE
+      LEFT JOIN LATERAL (
+        SELECT sm.balance_after
+          FROM stock_moves sm
+         WHERE sm.branch_id = i.branch_id
+           AND sm.ingredient_local_id = i.local_id
+           AND sm.created_at::date < ?::date
+         ORDER BY sm.local_id DESC
+         LIMIT 1
+      ) lvl_before ON TRUE
+      LEFT JOIN LATERAL (
+        SELECT sm.balance_after, sm.delta
+          FROM stock_moves sm
+         WHERE sm.branch_id = i.branch_id
+           AND sm.ingredient_local_id = i.local_id
+           AND sm.created_at::date BETWEEN ?::date AND ?::date
+         ORDER BY sm.local_id ASC
+         LIMIT 1
+      ) lvl_first ON TRUE
+      WHERE 1 = 1${scope.sql}
+      ORDER BY used_in_sales DESC, i.name ASC
+    `, [from, to, from, from, to, ...scope.params]);
+
+    const round = n => Math.round((Number(n) || 0) * 1000) / 1000;
+
+    res.json(rows.map(r => {
+      const { level_before, first_balance, first_delta, ...row } = r;
+      const opening = level_before != null
+        ? Number(level_before)
+        : first_balance != null
+          ? Number(first_balance) - Number(first_delta || 0)
+          // Nothing recorded at all, in or before the period: the level has
+          // never moved, so it opened where it stands now.
+          : Number(r.current_stock) || 0;
+      return {
+        ...row,
+        opening_stock: round(opening),
+        closing_stock: round(opening + (Number(r.net_change) || 0)),
+      };
+    }));
+  } catch (err) {
+    console.error('ingredient-usage failed:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * The ledger itself — one row per movement, newest first.
+ *
+ * `ORDER BY sm.local_id DESC` rather than the cloud's own id: on a till that
+ * has been offline the rows arrive in a batch, so arrival order says nothing
+ * about the order the kitchen actually used them in.
+ *
+ * The join to ingredients is an inner one, matching the till's. On the till
+ * that is a foreign key and cannot fail; here it can, for the moment between a
+ * ledger batch landing and the stock levels that follow it in the same push.
+ * A movement is therefore invisible for that moment rather than shown with no
+ * name against it, which is the better of the two wrong answers — it resolves
+ * itself a fraction of a second later.
+ */
+router.get('/ingredient-moves', requireUser, async (req, res) => {
+  const { from, to } = getDateRange(req);
+  const scope = scopeMoves(req);
+
+  const clauses = [];
+  const params = [];
+  if (req.query.ingredient_id) {
+    clauses.push('sm.ingredient_local_id = ?');
+    params.push(Number(req.query.ingredient_id));
+  }
+  if (req.query.reason) {
+    clauses.push('sm.reason = ?');
+    params.push(String(req.query.reason));
+  }
+  if (req.query.order) {
+    clauses.push("sm.ref_type = 'order' AND sm.ref_id = ?");
+    params.push(Number(req.query.order));
+  }
+
+  const limit = Math.min(Math.max(Number(req.query.limit) || 10000, 1), 50000);
+
+  try {
+    const rows = await db.q(`
+      SELECT
+        sm.local_id                AS id,
+        sm.created_at,
+        sm.delta,
+        sm.balance_after,
+        sm.reason,
+        sm.ref_type,
+        sm.ref_id,
+        sm.note,
+        sm.staff_name,
+        i.name                     AS ingredient_name,
+        i.unit,
+        COALESCE(i.is_prepared, 0) AS is_prepared,
+        -- CLOUD: the till's own order number -- see /detailed above.
+        o.local_id                 AS order_id,
+        o.branch_id                AS order_branch_id,
+        o.status                   AS order_status,
+        o.order_type,
+        o.table_number,
+        o.cashier_name,
+        o.total                    AS order_total,
+        br.name                    AS branch_name,
+        -- The receipt number, built exactly as the till's formatOrderNo does.
+        -- GREATEST(3, length) is load-bearing: see /detailed above.
+        CASE WHEN o.local_id IS NULL THEN ''
+             WHEN COALESCE(br.code, '') = '' THEN o.local_id::text
+             ELSE br.code || '-' || LPAD(o.local_id::text, GREATEST(3, LENGTH(o.local_id::text)), '0')
+        END AS order_no
+      FROM stock_moves sm
+      JOIN ingredients i
+        ON i.branch_id = sm.branch_id AND i.local_id = sm.ingredient_local_id
+      LEFT JOIN orders o
+        ON sm.ref_type = 'order' AND o.branch_id = sm.branch_id AND o.local_id = sm.ref_id
+      LEFT JOIN branches br ON br.id = o.branch_id
+      WHERE sm.created_at::date BETWEEN ?::date AND ?::date
+        ${clauses.length ? `AND ${clauses.join(' AND ')}` : ''}${scope.sql}
+      ORDER BY sm.local_id DESC
+      LIMIT ?
+    `, [from, to, ...params, ...scope.params, limit]);
+
+    res.json(rows);
+  } catch (err) {
+    console.error('ingredient-moves failed:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;

@@ -70,6 +70,8 @@ let proc = null;
     ['Reports',   'GET', `/reports/line-items${RANGE}`],
     ['Reports',   'GET', `/reports/expenses-by-category${RANGE}`],
     ['Reports',   'GET', `/reports/expenses-detail${RANGE}`],
+    ['Reports',   'GET', `/reports/ingredient-usage${RANGE}`],
+    ['Reports',   'GET', `/reports/ingredient-moves${RANGE}`],
     ['Reports',   'GET', '/branches'],
     ['Expenses',  'GET', `/expenses${RANGE}`],
     ['Expenses',  'GET', '/expenses/categories'],
