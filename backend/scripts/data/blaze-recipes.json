@@ -12,12 +12,16 @@
    "Euro Sandwich: the broken line Thai 60 @ Rs 1.4 is read as 1 thigh piece @ Rs 110, the same way Calzone Chunks uses it (client).",
    "Hot & Sour Soup (Family Bowl) uses the master rate Rs 2.8/gm, not the Rs 1.4 printed on that row. UNCONFIRMED - the workbook halved the rate to hold the cost at Rs 14.",
    "Prepared items (dough, toppings, sauces) are counted directly. No batch recipes yet, so raw flour/chicken/spices are not consumed (client: Option A).",
-   "All stock starts at 0; the shop enters its own opening counts."
+   "All stock starts at 0; the shop enters its own opening counts.",
+   "The workbook spells it \"Chiken Patty\". Corrected to \"Chicken Patty\" so the shop does not see two nearly identical lines; the misspelt row is retired once no recipe uses it."
   ],
   "counts": {
    "ingredients": 53,
    "recipes": 99
-  }
+  },
+  "retired_ingredients": [
+   "Chiken Patty"
+  ]
  },
  "ingredients": [
   {
@@ -129,7 +133,7 @@
    "is_prepared": false
   },
   {
-   "name": "Chiken Patty",
+   "name": "Chicken Patty",
    "unit": "piece",
    "cost_per_unit": 82,
    "is_prepared": false
@@ -1993,7 +1997,7 @@
      "quantity": 1
     },
     {
-     "ingredient": "Chiken Patty",
+     "ingredient": "Chicken Patty",
      "quantity": 1
     },
     {
@@ -2099,7 +2103,7 @@
      "quantity": 20
     },
     {
-     "ingredient": "Chiken Patty",
+     "ingredient": "Chicken Patty",
      "quantity": 1
     },
     {

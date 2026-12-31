@@ -50,6 +50,7 @@ const report = importRecipes(data, { apply: APPLY });
 console.log(`Ingredients : ${report.created.length} created, ${report.updated.length} already here (stock untouched)`);
 if (report.created.length) console.log('   new: ' + report.created.join(', '));
 console.log(`Recipes     : ${report.recipes} loaded`);
+if (report.retired.length) console.log(`Retired     : ${report.retired.join(', ')} (old spelling, nothing used it)`);
 
 if (report.skipped.length) {
   console.log(`\nSKIPPED (${report.skipped.length}) -- these need a decision, nothing was linked:`);

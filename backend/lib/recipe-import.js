@@ -88,7 +88,7 @@ class DryRun extends Error {}
  * back, so a dry run reports exactly what a real one would do.
  */
 function importRecipes(data, { apply = false } = {}) {
-  const report = { created: [], updated: [], recipes: 0, skipped: [], noRecipe: [] };
+  const report = { created: [], updated: [], retired: [], recipes: 0, skipped: [], noRecipe: [] };
 
   const run = db.transaction(() => {
     /* ---------------------------------------------------------- ingredients */
@@ -178,6 +178,37 @@ function importRecipes(data, { apply = false } = {}) {
       linked.add(`${item.id}:${variantId || ''}`);
     });
 
+    /* ------------------------------------- spellings we have moved off ---- */
+    /*
+     * Correcting a name in the data creates a second ingredient rather than
+     * renaming the first, because everything here matches by name. The old
+     * row is then left behind with the stock still on it, and the shop sees
+     * two nearly identical lines -- which is worse than the typo was.
+     *
+     * So a retired name is removed, but only when it is genuinely spent:
+     * nothing references it, it holds no stock, and it has no history worth
+     * keeping. Anything else is reported and left alone, because a row with
+     * a count on it is somebody's actual inventory, however it is spelt.
+     */
+    (data._meta && data._meta.retired_ingredients || []).forEach(name => {
+      const found = byName.get(low(name));
+      if (!found) return;
+      const used = db.prepare('SELECT COUNT(*) c FROM recipe_ingredients WHERE ingredient_id = ?').get(found.id).c;
+      const prep = db.prepare('SELECT COUNT(*) c FROM prep_recipe_ingredients WHERE ingredient_id = ?').get(found.id).c;
+      const moves = db.prepare('SELECT COUNT(*) c FROM stock_moves WHERE ingredient_id = ?').get(found.id).c;
+      const row = db.prepare('SELECT stock FROM ingredients WHERE id = ?').get(found.id);
+      const stock = Number(row && row.stock) || 0;
+
+      if (used || prep || moves || stock !== 0) {
+        report.skipped.push(
+          `retired name "${name}" kept — ${used + prep} recipe line(s), ${moves} movement(s), stock ${stock}`);
+        return;
+      }
+      db.prepare('DELETE FROM ingredients WHERE id = ?').run(found.id);
+      byName.delete(low(name));
+      report.retired.push(name);
+    });
+
     /* --------------------------- what can still be sold with no recipe ---- */
     menu.forEach(m => {
       const vs = variantsOf.all(m.id);
@@ -221,6 +252,7 @@ function applyBundled({ file = DEFAULT_FILE, force = false, log = console.log } 
 
     log(`Recipes: loaded ${report.recipes} recipes, ${report.created.length} new ingredients ` +
         `(data ${version}). Stock levels untouched.`);
+    if (report.retired.length) log('Recipes: retired old spelling(s) — ' + report.retired.join(', '));
     if (report.skipped.length) {
       log(`Recipes: ${report.skipped.length} could not be linked to the menu:`);
       report.skipped.forEach(s => log('  ' + s));
