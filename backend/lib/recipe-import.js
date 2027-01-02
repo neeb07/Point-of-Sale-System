@@ -209,6 +209,59 @@ function importRecipes(data, { apply = false } = {}) {
       report.retired.push(name);
     });
 
+    /* --------------------------------- seed data from before the recipes -- */
+    /*
+     * The till shipped with a handful of demonstration ingredients -- Zinger
+     * Fillet, Lettuce, Mayo -- and demonstration recipes to go with them.
+     * Blaze's own recipes replaced the items those belonged to, but the
+     * ingredients stayed: visible on the Inventory screen, listed in every
+     * stock report, and asking to be counted at stocktake. Nobody can tell by
+     * looking that they are not part of the menu.
+     *
+     * The retired-spelling rule above will not remove them, and should not:
+     * it refuses anything holding recipe lines or history, which is right for
+     * a row that might be somebody's real inventory under a misspelt name.
+     * These are a different case, and get their own, narrower test.
+     *
+     * Safe to remove only when the ingredient is unreachable from the live
+     * menu: every recipe line referring to it belongs to a RETIRED menu item,
+     * nothing prepared uses it, and it was never actually sold against. That
+     * last check is the one that matters -- a sale movement would mean a live
+     * item really did consume it, whatever the menu says now, and then the
+     * right answer is to leave it alone and report it.
+     *
+     * The deletes cascade to its recipe lines and its ledger rows, which is
+     * the intent: keeping a ledger for an ingredient nobody can sell leaves
+     * the stock reports carrying a column of dead history for ever.
+     */
+    (data._meta && data._meta.demo_ingredients || []).forEach(name => {
+      const found = byName.get(low(name));
+      if (!found) return;
+
+      // Recipe lines that belong to an item still on the menu.
+      const liveUse = db.prepare(`
+        SELECT COUNT(*) c
+          FROM recipe_ingredients ri
+          JOIN recipes r     ON r.id = ri.recipe_id
+          JOIN menu_items m  ON m.id = r.menu_item_id
+         WHERE ri.ingredient_id = ? AND m.active = 1`).get(found.id).c;
+      const prep = db.prepare(
+        'SELECT COUNT(*) c FROM prep_recipe_ingredients WHERE ingredient_id = ?').get(found.id).c;
+      const sold = db.prepare(
+        "SELECT COUNT(*) c FROM stock_moves WHERE ingredient_id = ? AND reason IN ('sale','void')"
+      ).get(found.id).c;
+
+      if (liveUse || prep || sold) {
+        report.skipped.push(
+          `seed ingredient "${name}" kept — ${liveUse} live recipe line(s), ` +
+          `${prep} prep use(s), ${sold} sale movement(s)`);
+        return;
+      }
+      db.prepare('DELETE FROM ingredients WHERE id = ?').run(found.id);
+      byName.delete(low(name));
+      report.retired.push(name);
+    });
+
     /* --------------------------- what can still be sold with no recipe ---- */
     menu.forEach(m => {
       const vs = variantsOf.all(m.id);

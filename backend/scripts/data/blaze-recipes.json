@@ -1,4765 +1,4771 @@
 {
- "_meta": {
-  "source": "INGREDIENTS ALL MENU.xlsx, supplied by Blaze Pizza House (December 2026)",
-  "generated": "2026-12-30",
-  "note": "Quantities are per ONE sold item, in the ingredient unit. Generated from the workbook; do not hand-edit without re-checking against it.",
-  "decisions": [
-   "Excel quantities win over the earlier Blaze_POS_Recipes.pdf wherever they differ (client, Dec 2026).",
-   "PIZZA COSTING row 397 (with Jalapino) is Fajita Pizza; row 541 (with Olives) is Tikka Pizza; the plain block at row 309 is a stale copy and was dropped (client).",
-   "Gas is stock, with 1 unit = Rs 25 of gas, so a pizza uses 2 and a burger 1. This keeps every cost in the workbook exact.",
-   "Packing material (boxes, bags, forks, butter paper) is NOT tracked yet (client, phase 2).",
-   "Chaat Masala Rs 3.5/gm and Smoked Sauce Rs 1/gm come from the client and override the rates printed in the recipe rows (1.7 and 1.5).",
-   "Euro Sandwich: the broken line Thai 60 @ Rs 1.4 is read as 1 thigh piece @ Rs 110, the same way Calzone Chunks uses it (client).",
-   "Hot & Sour Soup (Family Bowl) uses the master rate Rs 2.8/gm, not the Rs 1.4 printed on that row. UNCONFIRMED - the workbook halved the rate to hold the cost at Rs 14.",
-   "Prepared items (dough, toppings, sauces) are counted directly. No batch recipes yet, so raw flour/chicken/spices are not consumed (client: Option A).",
-   "All stock starts at 0; the shop enters its own opening counts.",
-   "The workbook spells it \"Chiken Patty\". Corrected to \"Chicken Patty\" so the shop does not see two nearly identical lines; the misspelt row is retired once no recipe uses it."
+  "_meta": {
+    "source": "INGREDIENTS ALL MENU.xlsx, supplied by Blaze Pizza House (December 2026)",
+    "generated": "2026-12-30",
+    "note": "Quantities are per ONE sold item, in the ingredient unit. Generated from the workbook; do not hand-edit without re-checking against it.",
+    "decisions": [
+      "Excel quantities win over the earlier Blaze_POS_Recipes.pdf wherever they differ (client, Dec 2026).",
+      "PIZZA COSTING row 397 (with Jalapino) is Fajita Pizza; row 541 (with Olives) is Tikka Pizza; the plain block at row 309 is a stale copy and was dropped (client).",
+      "Gas is stock, with 1 unit = Rs 25 of gas, so a pizza uses 2 and a burger 1. This keeps every cost in the workbook exact.",
+      "Packing material (boxes, bags, forks, butter paper) is NOT tracked yet (client, phase 2).",
+      "Chaat Masala Rs 3.5/gm and Smoked Sauce Rs 1/gm come from the client and override the rates printed in the recipe rows (1.7 and 1.5).",
+      "Euro Sandwich: the broken line Thai 60 @ Rs 1.4 is read as 1 thigh piece @ Rs 110, the same way Calzone Chunks uses it (client).",
+      "Hot & Sour Soup (Family Bowl) uses the master rate Rs 2.8/gm, not the Rs 1.4 printed on that row. UNCONFIRMED - the workbook halved the rate to hold the cost at Rs 14.",
+      "Prepared items (dough, toppings, sauces) are counted directly. No batch recipes yet, so raw flour/chicken/spices are not consumed (client: Option A).",
+      "All stock starts at 0; the shop enters its own opening counts.",
+      "The workbook spells it \"Chiken Patty\". Corrected to \"Chicken Patty\" so the shop does not see two nearly identical lines; the misspelt row is retired once no recipe uses it.",
+      "Zinger Fillet, Lettuce and Mayo are seed data from before Blaze's own recipes; the only recipes referencing them belong to retired menu items, and the live Zinger and Mighty Burgers use Thai and Vegetable instead. Listed as demo_ingredients so the importer removes them (client, Jan 2027)."
+    ],
+    "counts": {
+      "ingredients": 53,
+      "recipes": 99
+    },
+    "retired_ingredients": [
+      "Chiken Patty"
+    ],
+    "demo_ingredients": [
+      "Zinger Fillet",
+      "Lettuce",
+      "Mayo"
+    ]
+  },
+  "ingredients": [
+    {
+      "name": "Dough",
+      "unit": "gm",
+      "cost_per_unit": 0.21,
+      "is_prepared": true
+    },
+    {
+      "name": "Tikka Topping",
+      "unit": "gm",
+      "cost_per_unit": 1.4,
+      "is_prepared": true
+    },
+    {
+      "name": "Malai Boti Topping",
+      "unit": "gm",
+      "cost_per_unit": 1.4,
+      "is_prepared": true
+    },
+    {
+      "name": "Cheese",
+      "unit": "gm",
+      "cost_per_unit": 1.92,
+      "is_prepared": false
+    },
+    {
+      "name": "Pizza Sauce",
+      "unit": "gm",
+      "cost_per_unit": 2,
+      "is_prepared": true
+    },
+    {
+      "name": "Vegetable",
+      "unit": "gm",
+      "cost_per_unit": 1,
+      "is_prepared": false
+    },
+    {
+      "name": "Olives",
+      "unit": "gm",
+      "cost_per_unit": 1.43,
+      "is_prepared": false
+    },
+    {
+      "name": "Mashroom",
+      "unit": "gm",
+      "cost_per_unit": 1.4,
+      "is_prepared": false
+    },
+    {
+      "name": "Sweet Corn",
+      "unit": "gm",
+      "cost_per_unit": 1.4,
+      "is_prepared": false
+    },
+    {
+      "name": "Jalapino",
+      "unit": "gm",
+      "cost_per_unit": 1.4,
+      "is_prepared": false
+    },
+    {
+      "name": "Open Ketchup",
+      "unit": "gm",
+      "cost_per_unit": 0.3,
+      "is_prepared": false
+    },
+    {
+      "name": "Tissue",
+      "unit": "piece",
+      "cost_per_unit": 1.6,
+      "is_prepared": false
+    },
+    {
+      "name": "Oil",
+      "unit": "gm",
+      "cost_per_unit": 0.5,
+      "is_prepared": false
+    },
+    {
+      "name": "Seekh kabab",
+      "unit": "piece",
+      "cost_per_unit": 50,
+      "is_prepared": false
+    },
+    {
+      "name": "Butter",
+      "unit": "gm",
+      "cost_per_unit": 2.2,
+      "is_prepared": false
+    },
+    {
+      "name": "Thai",
+      "unit": "piece",
+      "cost_per_unit": 110,
+      "is_prepared": false
+    },
+    {
+      "name": "Burger Bun",
+      "unit": "piece",
+      "cost_per_unit": 50,
+      "is_prepared": false
+    },
+    {
+      "name": "Tikka Patty",
+      "unit": "piece",
+      "cost_per_unit": 90,
+      "is_prepared": false
+    },
+    {
+      "name": "Chicken Patty",
+      "unit": "piece",
+      "cost_per_unit": 82,
+      "is_prepared": false
+    },
+    {
+      "name": "Legend Sauce",
+      "unit": "gm",
+      "cost_per_unit": 1,
+      "is_prepared": true
+    },
+    {
+      "name": "Burger Sauce",
+      "unit": "gm",
+      "cost_per_unit": 1,
+      "is_prepared": true
+    },
+    {
+      "name": "Cheese Slice",
+      "unit": "piece",
+      "cost_per_unit": 37,
+      "is_prepared": false
+    },
+    {
+      "name": "Maida",
+      "unit": "gm",
+      "cost_per_unit": 0.2,
+      "is_prepared": false
+    },
+    {
+      "name": "Beef Patty",
+      "unit": "piece",
+      "cost_per_unit": 150,
+      "is_prepared": false
+    },
+    {
+      "name": "Rice",
+      "unit": "gm",
+      "cost_per_unit": 0.22,
+      "is_prepared": false
+    },
+    {
+      "name": "China Salt",
+      "unit": "gm",
+      "cost_per_unit": 1.2,
+      "is_prepared": false
+    },
+    {
+      "name": "Chicken Powder",
+      "unit": "gm",
+      "cost_per_unit": 0.8,
+      "is_prepared": false
+    },
+    {
+      "name": "Dara Mirch",
+      "unit": "gm",
+      "cost_per_unit": 1.2,
+      "is_prepared": false
+    },
+    {
+      "name": "Mamasita Sauce",
+      "unit": "gm",
+      "cost_per_unit": 2.84,
+      "is_prepared": false
+    },
+    {
+      "name": "Soya Sauce",
+      "unit": "gm",
+      "cost_per_unit": 0.84,
+      "is_prepared": false
+    },
+    {
+      "name": "Chilli Sauce",
+      "unit": "gm",
+      "cost_per_unit": 0.36,
+      "is_prepared": false
+    },
+    {
+      "name": "Garlic Sauce",
+      "unit": "gm",
+      "cost_per_unit": 0.6,
+      "is_prepared": false
+    },
+    {
+      "name": "Egg",
+      "unit": "piece",
+      "cost_per_unit": 25,
+      "is_prepared": false
+    },
+    {
+      "name": "Black Pepper",
+      "unit": "gm",
+      "cost_per_unit": 2.8,
+      "is_prepared": false
+    },
+    {
+      "name": "Shawarma Bread",
+      "unit": "piece",
+      "cost_per_unit": 33,
+      "is_prepared": false
+    },
+    {
+      "name": "Tortilla Wrap",
+      "unit": "piece",
+      "cost_per_unit": 45,
+      "is_prepared": false
+    },
+    {
+      "name": "Paratha",
+      "unit": "piece",
+      "cost_per_unit": 42,
+      "is_prepared": false
+    },
+    {
+      "name": "Soup Chicken",
+      "unit": "gm",
+      "cost_per_unit": 1,
+      "is_prepared": false
+    },
+    {
+      "name": "Corn Flour",
+      "unit": "gm",
+      "cost_per_unit": 0.2,
+      "is_prepared": false
+    },
+    {
+      "name": "Chicken Corn",
+      "unit": "gm",
+      "cost_per_unit": 2.8,
+      "is_prepared": false
+    },
+    {
+      "name": "Vinegar",
+      "unit": "gm",
+      "cost_per_unit": 0.2,
+      "is_prepared": false
+    },
+    {
+      "name": "Hot & Sour Soup",
+      "unit": "gm",
+      "cost_per_unit": 2.8,
+      "is_prepared": false
+    },
+    {
+      "name": "Fries",
+      "unit": "gm",
+      "cost_per_unit": 0.36,
+      "is_prepared": false
+    },
+    {
+      "name": "Nuggets",
+      "unit": "piece",
+      "cost_per_unit": 24,
+      "is_prepared": false
+    },
+    {
+      "name": "Wings",
+      "unit": "piece",
+      "cost_per_unit": 25,
+      "is_prepared": false
+    },
+    {
+      "name": "Chowmain",
+      "unit": "gm",
+      "cost_per_unit": 0.5,
+      "is_prepared": false
+    },
+    {
+      "name": "Alfredo Paasta",
+      "unit": "gm",
+      "cost_per_unit": 0.94,
+      "is_prepared": false
+    },
+    {
+      "name": "Macrooni Paasta",
+      "unit": "gm",
+      "cost_per_unit": 0.2,
+      "is_prepared": false
+    },
+    {
+      "name": "Milk Cream",
+      "unit": "gm",
+      "cost_per_unit": 1.2,
+      "is_prepared": false
+    },
+    {
+      "name": "Milk",
+      "unit": "gm",
+      "cost_per_unit": 0.3,
+      "is_prepared": false
+    },
+    {
+      "name": "Chat Masala",
+      "unit": "gm",
+      "cost_per_unit": 3.5,
+      "is_prepared": false
+    },
+    {
+      "name": "Smoked Sauce",
+      "unit": "gm",
+      "cost_per_unit": 1.0,
+      "is_prepared": true
+    },
+    {
+      "name": "Gas",
+      "unit": "unit",
+      "cost_per_unit": 25.0,
+      "is_prepared": false
+    }
   ],
-  "counts": {
-   "ingredients": 53,
-   "recipes": 99
-  },
-  "retired_ingredients": [
-   "Chiken Patty"
+  "recipes": [
+    {
+      "sheet": "SOUP COSTING",
+      "item": "Chicken Corn Soup (Single Bowl)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Soup Chicken",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Egg",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Corn Flour",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Sweet Corn",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Chicken Corn",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Chilli Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Soya Sauce",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Vinegar",
+          "quantity": 20
+        }
+      ]
+    },
+    {
+      "sheet": "SOUP COSTING",
+      "item": "Chicken Corn Soup (Family Bowl)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Soup Chicken",
+          "quantity": 120
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Egg",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Corn Flour",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Sweet Corn",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Chicken Corn",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Chilli Sauce",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Soya Sauce",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Vinegar",
+          "quantity": 40
+        }
+      ]
+    },
+    {
+      "sheet": "SOUP COSTING",
+      "item": "Hot & Sour Soup (Single Bowl)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Soup Chicken",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Egg",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Corn Flour",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Hot & Sour Soup",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Chilli Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Soya Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Vinegar",
+          "quantity": 20
+        }
+      ]
+    },
+    {
+      "sheet": "SOUP COSTING",
+      "item": "Hot & Sour Soup (Family Bowl)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Soup Chicken",
+          "quantity": 120
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Egg",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Corn Flour",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Hot & Sour Soup",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Chilli Sauce",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Soya Sauce",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Vinegar",
+          "quantity": 40
+        }
+      ]
+    },
+    {
+      "sheet": "WRAPS COSTING",
+      "item": "Shawarma Roll",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Shawarma Bread",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Garlic Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "WRAPS COSTING",
+      "item": "Afghani Roll",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Tortilla Wrap",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Garlic Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Fries",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "WRAPS COSTING",
+      "item": "Zinger Cheese Roll",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Tortilla Wrap",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Thai",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Garlic Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Maida",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "WRAPS COSTING",
+      "item": "Tikka Paratha Roll",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Paratha",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Garlic Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "WRAPS COSTING",
+      "item": "Chicken Cheese Paratha",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Paratha",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Garlic Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "WRAPS COSTING",
+      "item": "Behari Roll",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Tortilla Wrap",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "WRAPS COSTING",
+      "item": "Zinger Paratha Roll",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Paratha",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Thai",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Garlic Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Maida",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "WRAPS COSTING",
+      "item": "Zinger Shawarma Roll",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Shawarma Bread",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Thai",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Garlic Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Maida",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "FRIES COSTING",
+      "item": "Plain Fries",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Fries",
+          "quantity": 200
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "FRIES COSTING",
+      "item": "Masala Fries",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Fries",
+          "quantity": 200
+        },
+        {
+          "ingredient": "Chat Masala",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "FRIES COSTING",
+      "item": "Garlic Mayo Fries",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Fries",
+          "quantity": 200
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "FRIES COSTING",
+      "item": "Fries Bucket",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Fries",
+          "quantity": 300
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 15
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "FRIES COSTING",
+      "item": "Malai Boti Fries (F 1 Box)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Fries",
+          "quantity": 140
+        },
+        {
+          "ingredient": "Malai Boti Topping",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "FRIES COSTING",
+      "item": "Malai Boti Fries (F 2 Box)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Fries",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Malai Boti Topping",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 6
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "sheet": "FRIES COSTING",
+      "item": "Pizza Loaded Fries (F 1 Box)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Fries",
+          "quantity": 140
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "FRIES COSTING",
+      "item": "Pizza Loaded Fries (F 2 Box)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Fries",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 6
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "sheet": "APPETIZERS COSTING",
+      "item": "Nuggets (6 Pc)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Nuggets",
+          "quantity": 6
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "APPETIZERS COSTING",
+      "item": "Nuggets (12 Pc)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Nuggets",
+          "quantity": 12
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "APPETIZERS COSTING",
+      "item": "Grilled Wings (6 Pc)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Wings",
+          "quantity": 6
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "APPETIZERS COSTING",
+      "item": "Grilled Wings (12 Pc)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Wings",
+          "quantity": 12
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "APPETIZERS COSTING",
+      "item": "Crispy Wings (6 Pc)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Wings",
+          "quantity": 6
+        },
+        {
+          "ingredient": "Maida",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "APPETIZERS COSTING",
+      "item": "Crispy Wings (12 Pc)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Wings",
+          "quantity": 12
+        },
+        {
+          "ingredient": "Maida",
+          "quantity": 200
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "APPETIZERS COSTING",
+      "item": "Hot Wings (6 Pc)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Wings",
+          "quantity": 6
+        },
+        {
+          "ingredient": "Maida",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 130
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "APPETIZERS COSTING",
+      "item": "Hot Wings (12 Pc)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Wings",
+          "quantity": 12
+        },
+        {
+          "ingredient": "Maida",
+          "quantity": 200
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 160
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PASTA COSTING",
+      "item": "Creamy Baked Pasta (F 1 Box)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Macrooni Paasta",
+          "quantity": 140
+        },
+        {
+          "ingredient": "Malai Boti Topping",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Milk Cream",
+          "quantity": 15
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "PASTA COSTING",
+      "item": "Creamy Baked Pasta (F 2 Box)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Macrooni Paasta",
+          "quantity": 250
+        },
+        {
+          "ingredient": "Malai Boti Topping",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 6
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Milk Cream",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "sheet": "PASTA COSTING",
+      "item": "Alfredo Pasta (F 1 Box)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Alfredo Paasta",
+          "quantity": 140
+        },
+        {
+          "ingredient": "Malai Boti Topping",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 15
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Milk",
+          "quantity": 150
+        },
+        {
+          "ingredient": "Milk Cream",
+          "quantity": 15
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "PASTA COSTING",
+      "item": "Alfredo Pasta (F 2 Box)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Alfredo Paasta",
+          "quantity": 250
+        },
+        {
+          "ingredient": "Malai Boti Topping",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 6
+        },
+        {
+          "ingredient": "Milk",
+          "quantity": 300
+        },
+        {
+          "ingredient": "Milk Cream",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "sheet": "PASTA COSTING",
+      "item": "Cruncy Pasta (F 1 Box)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Macrooni Paasta",
+          "quantity": 120
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Thai",
+          "quantity": 0.5
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Milk Cream",
+          "quantity": 15
+        },
+        {
+          "ingredient": "Maida",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "PASTA COSTING",
+      "item": "Cruncy Pasta (F 2 Box)",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Macrooni Paasta",
+          "quantity": 230
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Thai",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Milk Cream",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Maida",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "sheet": "SANDWICH COSTING",
+      "item": "Calzone Chunks",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Thai",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Maida",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Fries",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "SANDWICH COSTING",
+      "item": "Pizza Stacker",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 120
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "SANDWICH COSTING",
+      "item": "Mexican Sandwich",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 160
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "SANDWICH COSTING",
+      "item": "Euro Sandwich",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 160
+        },
+        {
+          "ingredient": "Thai",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "BURGER COSTING",
+      "item": "Tikka Patty Burger",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Burger Bun",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Tikka Patty",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Burger Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "BURGER COSTING",
+      "item": "Jalapino Spicy Burger",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Burger Bun",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Tikka Patty",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Burger Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Jalapino",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "BURGER COSTING",
+      "item": "Zinger Cheese Burger",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Burger Bun",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Thai",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Burger Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Cheese Slice",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Maida",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "BURGER COSTING",
+      "item": "Chicken Patty Burger",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Burger Bun",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Chicken Patty",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Burger Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "BURGER COSTING",
+      "item": "Chicken Grilled Burger",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Burger Bun",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Thai",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Burger Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Cheese Slice",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "BURGER COSTING",
+      "item": "Mighty Burger",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Burger Bun",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Thai",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Burger Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Chicken Patty",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Cheese Slice",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "BURGER COSTING",
+      "item": "Tower Burger",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Burger Bun",
+          "quantity": 1.5
+        },
+        {
+          "ingredient": "Thai",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Burger Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Maida",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Cheese Slice",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "BURGER COSTING",
+      "item": "Zinger Burger",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Burger Bun",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Thai",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Burger Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Maida",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "BURGER COSTING",
+      "item": "Beef (Single) Patty Burger",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Burger Bun",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Beef Patty",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Burger Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Cheese Slice",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "BURGER COSTING",
+      "item": "Beef (Double) Patty Burger",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Burger Bun",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Beef Patty",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Burger Sauce",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Legend Sauce",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Cheese Slice",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.0
+        }
+      ]
+    },
+    {
+      "sheet": "CHINESE COSTING",
+      "item": "Vegetable Fried Rice",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Rice",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "China Salt",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Chicken Powder",
+          "quantity": 7
+        },
+        {
+          "ingredient": "Dara Mirch",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.2
+        }
+      ]
+    },
+    {
+      "sheet": "CHINESE COSTING",
+      "item": "Egg Fried Rice",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Rice",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "China Salt",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Chicken Powder",
+          "quantity": 7
+        },
+        {
+          "ingredient": "Dara Mirch",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Egg",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.2
+        }
+      ]
+    },
+    {
+      "sheet": "CHINESE COSTING",
+      "item": "Chicken Fried Rice",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Rice",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "China Salt",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Chicken Powder",
+          "quantity": 7
+        },
+        {
+          "ingredient": "Dara Mirch",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.2
+        }
+      ]
+    },
+    {
+      "sheet": "CHINESE COSTING",
+      "item": "Chicken Chowmain",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Chowmain",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "China Salt",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Chicken Powder",
+          "quantity": 7
+        },
+        {
+          "ingredient": "Dara Mirch",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.2
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Chilli Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Soya Sauce",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Mamasita Sauce",
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "sheet": "CHINESE COSTING",
+      "item": "Chicken Menchorion with Rice",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Rice",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "China Salt",
+          "quantity": 4
+        },
+        {
+          "ingredient": "Chicken Powder",
+          "quantity": 14
+        },
+        {
+          "ingredient": "Dara Mirch",
+          "quantity": 4
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.2
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Chilli Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Soya Sauce",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 80
+        }
+      ]
+    },
+    {
+      "sheet": "CHINESE COSTING",
+      "item": "Chicken Black Pepper Fried Rice",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Rice",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "China Salt",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Chicken Powder",
+          "quantity": 7
+        },
+        {
+          "ingredient": "Dara Mirch",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.2
+        },
+        {
+          "ingredient": "Black Pepper",
+          "quantity": 4
+        }
+      ]
+    },
+    {
+      "sheet": "CHINESE COSTING",
+      "item": "Chicken Shashlik with Rice",
+      "size": null,
+      "lines": [
+        {
+          "ingredient": "Rice",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 70
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 10
+        },
+        {
+          "ingredient": "China Salt",
+          "quantity": 4
+        },
+        {
+          "ingredient": "Chicken Powder",
+          "quantity": 14
+        },
+        {
+          "ingredient": "Dara Mirch",
+          "quantity": 4
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 1.2
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Chilli Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Soya Sauce",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Mamasita Sauce",
+          "quantity": 4
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 80
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Donar Special Pizza",
+      "size": "Medium",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 130
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 12
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Donar Special Pizza",
+      "size": "Large",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 150
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 230
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 24
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Donar Special Pizza",
+      "size": "XL",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 700
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 250
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 330
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 48
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Bihari Kabab Pizza",
+      "size": "Medium",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 130
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Seekh kabab",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 24
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Bihari Kabab Pizza",
+      "size": "Large",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 150
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 230
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Seekh kabab",
+          "quantity": 4
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 36
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Bihari Kabab Pizza",
+      "size": "XL",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 700
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 250
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 330
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Seekh kabab",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 48
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Butter Chicken Pizza",
+      "size": "Medium",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Malai Boti Topping",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 130
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Butter",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 24
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Butter Chicken Pizza",
+      "size": "Large",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Malai Boti Topping",
+          "quantity": 150
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 230
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Butter",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 36
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Butter Chicken Pizza",
+      "size": "XL",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 700
+        },
+        {
+          "ingredient": "Malai Boti Topping",
+          "quantity": 250
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 330
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Butter",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 48
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Crunchy Pizza",
+      "size": "Medium",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 130
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Thai",
+          "quantity": 0.4
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 24
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Crunchy Pizza",
+      "size": "Large",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 150
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 230
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Thai",
+          "quantity": 0.6
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 36
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Crunchy Pizza",
+      "size": "XL",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 700
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 250
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 330
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Thai",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 48
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Four Season Pizza",
+      "size": "Medium",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Malai Boti Topping",
+          "quantity": 50
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 130
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Sweet Corn",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 24
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Four Season Pizza",
+      "size": "Large",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 75
+        },
+        {
+          "ingredient": "Malai Boti Topping",
+          "quantity": 75
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 230
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Sweet Corn",
+          "quantity": 15
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 36
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Four Season Pizza",
+      "size": "XL",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 700
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 125
+        },
+        {
+          "ingredient": "Malai Boti Topping",
+          "quantity": 125
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 330
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Sweet Corn",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 48
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Kabab Crust Pizza",
+      "size": "Medium",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 130
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Seekh kabab",
+          "quantity": 6
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 24
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Kabab Crust Pizza",
+      "size": "Large",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 230
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Seekh kabab",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 36
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Kabab Crust Pizza",
+      "size": "XL",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 700
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 330
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Seekh kabab",
+          "quantity": 14
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 48
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Royal Crust Pizza",
+      "size": "Medium",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 130
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Seekh kabab",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 24
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Royal Crust Pizza",
+      "size": "Large",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 150
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 230
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Seekh kabab",
+          "quantity": 6
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 36
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Royal Crust Pizza",
+      "size": "XL",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 700
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 250
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 330
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Seekh kabab",
+          "quantity": 8
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 48
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Crown Crust Pizza",
+      "size": "Medium",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 130
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Seekh kabab",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 24
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Crown Crust Pizza",
+      "size": "Large",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 150
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 230
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 110
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Seekh kabab",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 36
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Crown Crust Pizza",
+      "size": "XL",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 700
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 250
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 330
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 130
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Seekh kabab",
+          "quantity": 4
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 48
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Vegetable Pizza",
+      "size": "Small",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 160
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 70
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 70
+        },
+        {
+          "ingredient": "Mashroom",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 12
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Vegetable Pizza",
+      "size": "Medium",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 130
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 120
+        },
+        {
+          "ingredient": "Mashroom",
+          "quantity": 15
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 24
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Vegetable Pizza",
+      "size": "Large",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 230
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 170
+        },
+        {
+          "ingredient": "Mashroom",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 36
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Vegetable Pizza",
+      "size": "XL",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 700
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 330
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 280
+        },
+        {
+          "ingredient": "Mashroom",
+          "quantity": 25
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 48
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Fajita Pizza",
+      "size": "Small",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 160
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 70
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Jalapino",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 12
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Fajita Pizza",
+      "size": "Medium",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 130
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Jalapino",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 24
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Fajita Pizza",
+      "size": "Large",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 150
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 230
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Jalapino",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 36
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Fajita Pizza",
+      "size": "XL",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 700
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 250
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 330
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Jalapino",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 48
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Chicken Smoked Pizza",
+      "size": "Small",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 160
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 70
+        },
+        {
+          "ingredient": "Smoked Sauce",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 12
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Chicken Smoked Pizza",
+      "size": "Medium",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 130
+        },
+        {
+          "ingredient": "Smoked Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 15
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 24
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Chicken Smoked Pizza",
+      "size": "Large",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 150
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 230
+        },
+        {
+          "ingredient": "Smoked Sauce",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 36
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Chicken Smoked Pizza",
+      "size": "XL",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 700
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 250
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 330
+        },
+        {
+          "ingredient": "Smoked Sauce",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 48
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Malai Boti Pizza",
+      "size": "Small",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 160
+        },
+        {
+          "ingredient": "Malai Boti Topping",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 70
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 12
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Malai Boti Pizza",
+      "size": "Medium",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Malai Boti Topping",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 130
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 15
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 24
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Malai Boti Pizza",
+      "size": "Large",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Malai Boti Topping",
+          "quantity": 150
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 230
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 36
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Malai Boti Pizza",
+      "size": "XL",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 700
+        },
+        {
+          "ingredient": "Malai Boti Topping",
+          "quantity": 250
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 330
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 48
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Tikka Pizza",
+      "size": "Small",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 160
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 70
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 12
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Tikka Pizza",
+      "size": "Medium",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 130
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 24
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Tikka Pizza",
+      "size": "Large",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 150
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 230
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 36
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "PIZZA COSTING",
+      "item": "Tikka Pizza",
+      "size": "XL",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 700
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 250
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 330
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 48
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    }
   ]
- },
- "ingredients": [
-  {
-   "name": "Dough",
-   "unit": "gm",
-   "cost_per_unit": 0.21,
-   "is_prepared": true
-  },
-  {
-   "name": "Tikka Topping",
-   "unit": "gm",
-   "cost_per_unit": 1.4,
-   "is_prepared": true
-  },
-  {
-   "name": "Malai Boti Topping",
-   "unit": "gm",
-   "cost_per_unit": 1.4,
-   "is_prepared": true
-  },
-  {
-   "name": "Cheese",
-   "unit": "gm",
-   "cost_per_unit": 1.92,
-   "is_prepared": false
-  },
-  {
-   "name": "Pizza Sauce",
-   "unit": "gm",
-   "cost_per_unit": 2,
-   "is_prepared": true
-  },
-  {
-   "name": "Vegetable",
-   "unit": "gm",
-   "cost_per_unit": 1,
-   "is_prepared": false
-  },
-  {
-   "name": "Olives",
-   "unit": "gm",
-   "cost_per_unit": 1.43,
-   "is_prepared": false
-  },
-  {
-   "name": "Mashroom",
-   "unit": "gm",
-   "cost_per_unit": 1.4,
-   "is_prepared": false
-  },
-  {
-   "name": "Sweet Corn",
-   "unit": "gm",
-   "cost_per_unit": 1.4,
-   "is_prepared": false
-  },
-  {
-   "name": "Jalapino",
-   "unit": "gm",
-   "cost_per_unit": 1.4,
-   "is_prepared": false
-  },
-  {
-   "name": "Open Ketchup",
-   "unit": "gm",
-   "cost_per_unit": 0.3,
-   "is_prepared": false
-  },
-  {
-   "name": "Tissue",
-   "unit": "piece",
-   "cost_per_unit": 1.6,
-   "is_prepared": false
-  },
-  {
-   "name": "Oil",
-   "unit": "gm",
-   "cost_per_unit": 0.5,
-   "is_prepared": false
-  },
-  {
-   "name": "Seekh kabab",
-   "unit": "piece",
-   "cost_per_unit": 50,
-   "is_prepared": false
-  },
-  {
-   "name": "Butter",
-   "unit": "gm",
-   "cost_per_unit": 2.2,
-   "is_prepared": false
-  },
-  {
-   "name": "Thai",
-   "unit": "piece",
-   "cost_per_unit": 110,
-   "is_prepared": false
-  },
-  {
-   "name": "Burger Bun",
-   "unit": "piece",
-   "cost_per_unit": 50,
-   "is_prepared": false
-  },
-  {
-   "name": "Tikka Patty",
-   "unit": "piece",
-   "cost_per_unit": 90,
-   "is_prepared": false
-  },
-  {
-   "name": "Chicken Patty",
-   "unit": "piece",
-   "cost_per_unit": 82,
-   "is_prepared": false
-  },
-  {
-   "name": "Legend Sauce",
-   "unit": "gm",
-   "cost_per_unit": 1,
-   "is_prepared": true
-  },
-  {
-   "name": "Burger Sauce",
-   "unit": "gm",
-   "cost_per_unit": 1,
-   "is_prepared": true
-  },
-  {
-   "name": "Cheese Slice",
-   "unit": "piece",
-   "cost_per_unit": 37,
-   "is_prepared": false
-  },
-  {
-   "name": "Maida",
-   "unit": "gm",
-   "cost_per_unit": 0.2,
-   "is_prepared": false
-  },
-  {
-   "name": "Beef Patty",
-   "unit": "piece",
-   "cost_per_unit": 150,
-   "is_prepared": false
-  },
-  {
-   "name": "Rice",
-   "unit": "gm",
-   "cost_per_unit": 0.22,
-   "is_prepared": false
-  },
-  {
-   "name": "China Salt",
-   "unit": "gm",
-   "cost_per_unit": 1.2,
-   "is_prepared": false
-  },
-  {
-   "name": "Chicken Powder",
-   "unit": "gm",
-   "cost_per_unit": 0.8,
-   "is_prepared": false
-  },
-  {
-   "name": "Dara Mirch",
-   "unit": "gm",
-   "cost_per_unit": 1.2,
-   "is_prepared": false
-  },
-  {
-   "name": "Mamasita Sauce",
-   "unit": "gm",
-   "cost_per_unit": 2.84,
-   "is_prepared": false
-  },
-  {
-   "name": "Soya Sauce",
-   "unit": "gm",
-   "cost_per_unit": 0.84,
-   "is_prepared": false
-  },
-  {
-   "name": "Chilli Sauce",
-   "unit": "gm",
-   "cost_per_unit": 0.36,
-   "is_prepared": false
-  },
-  {
-   "name": "Garlic Sauce",
-   "unit": "gm",
-   "cost_per_unit": 0.6,
-   "is_prepared": false
-  },
-  {
-   "name": "Egg",
-   "unit": "piece",
-   "cost_per_unit": 25,
-   "is_prepared": false
-  },
-  {
-   "name": "Black Pepper",
-   "unit": "gm",
-   "cost_per_unit": 2.8,
-   "is_prepared": false
-  },
-  {
-   "name": "Shawarma Bread",
-   "unit": "piece",
-   "cost_per_unit": 33,
-   "is_prepared": false
-  },
-  {
-   "name": "Tortilla Wrap",
-   "unit": "piece",
-   "cost_per_unit": 45,
-   "is_prepared": false
-  },
-  {
-   "name": "Paratha",
-   "unit": "piece",
-   "cost_per_unit": 42,
-   "is_prepared": false
-  },
-  {
-   "name": "Soup Chicken",
-   "unit": "gm",
-   "cost_per_unit": 1,
-   "is_prepared": false
-  },
-  {
-   "name": "Corn Flour",
-   "unit": "gm",
-   "cost_per_unit": 0.2,
-   "is_prepared": false
-  },
-  {
-   "name": "Chicken Corn",
-   "unit": "gm",
-   "cost_per_unit": 2.8,
-   "is_prepared": false
-  },
-  {
-   "name": "Vinegar",
-   "unit": "gm",
-   "cost_per_unit": 0.2,
-   "is_prepared": false
-  },
-  {
-   "name": "Hot & Sour Soup",
-   "unit": "gm",
-   "cost_per_unit": 2.8,
-   "is_prepared": false
-  },
-  {
-   "name": "Fries",
-   "unit": "gm",
-   "cost_per_unit": 0.36,
-   "is_prepared": false
-  },
-  {
-   "name": "Nuggets",
-   "unit": "piece",
-   "cost_per_unit": 24,
-   "is_prepared": false
-  },
-  {
-   "name": "Wings",
-   "unit": "piece",
-   "cost_per_unit": 25,
-   "is_prepared": false
-  },
-  {
-   "name": "Chowmain",
-   "unit": "gm",
-   "cost_per_unit": 0.5,
-   "is_prepared": false
-  },
-  {
-   "name": "Alfredo Paasta",
-   "unit": "gm",
-   "cost_per_unit": 0.94,
-   "is_prepared": false
-  },
-  {
-   "name": "Macrooni Paasta",
-   "unit": "gm",
-   "cost_per_unit": 0.2,
-   "is_prepared": false
-  },
-  {
-   "name": "Milk Cream",
-   "unit": "gm",
-   "cost_per_unit": 1.2,
-   "is_prepared": false
-  },
-  {
-   "name": "Milk",
-   "unit": "gm",
-   "cost_per_unit": 0.3,
-   "is_prepared": false
-  },
-  {
-   "name": "Chat Masala",
-   "unit": "gm",
-   "cost_per_unit": 3.5,
-   "is_prepared": false
-  },
-  {
-   "name": "Smoked Sauce",
-   "unit": "gm",
-   "cost_per_unit": 1.0,
-   "is_prepared": true
-  },
-  {
-   "name": "Gas",
-   "unit": "unit",
-   "cost_per_unit": 25.0,
-   "is_prepared": false
-  }
- ],
- "recipes": [
-  {
-   "sheet": "SOUP COSTING",
-   "item": "Chicken Corn Soup (Single Bowl)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Soup Chicken",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Egg",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Corn Flour",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Sweet Corn",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Chicken Corn",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Chilli Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Soya Sauce",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Vinegar",
-     "quantity": 20
-    }
-   ]
-  },
-  {
-   "sheet": "SOUP COSTING",
-   "item": "Chicken Corn Soup (Family Bowl)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Soup Chicken",
-     "quantity": 120
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Egg",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Corn Flour",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Sweet Corn",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Chicken Corn",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Chilli Sauce",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Soya Sauce",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Vinegar",
-     "quantity": 40
-    }
-   ]
-  },
-  {
-   "sheet": "SOUP COSTING",
-   "item": "Hot & Sour Soup (Single Bowl)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Soup Chicken",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Egg",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Corn Flour",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Hot & Sour Soup",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Chilli Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Soya Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Vinegar",
-     "quantity": 20
-    }
-   ]
-  },
-  {
-   "sheet": "SOUP COSTING",
-   "item": "Hot & Sour Soup (Family Bowl)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Soup Chicken",
-     "quantity": 120
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Egg",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Corn Flour",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Hot & Sour Soup",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Chilli Sauce",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Soya Sauce",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Vinegar",
-     "quantity": 40
-    }
-   ]
-  },
-  {
-   "sheet": "WRAPS COSTING",
-   "item": "Shawarma Roll",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Shawarma Bread",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Garlic Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "WRAPS COSTING",
-   "item": "Afghani Roll",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Tortilla Wrap",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Garlic Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Fries",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "WRAPS COSTING",
-   "item": "Zinger Cheese Roll",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Tortilla Wrap",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Thai",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Garlic Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Maida",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "WRAPS COSTING",
-   "item": "Tikka Paratha Roll",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Paratha",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Garlic Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "WRAPS COSTING",
-   "item": "Chicken Cheese Paratha",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Paratha",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Garlic Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "WRAPS COSTING",
-   "item": "Behari Roll",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Tortilla Wrap",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "WRAPS COSTING",
-   "item": "Zinger Paratha Roll",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Paratha",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Thai",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Garlic Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Maida",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "WRAPS COSTING",
-   "item": "Zinger Shawarma Roll",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Shawarma Bread",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Thai",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Garlic Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Maida",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "FRIES COSTING",
-   "item": "Plain Fries",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Fries",
-     "quantity": 200
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    }
-   ]
-  },
-  {
-   "sheet": "FRIES COSTING",
-   "item": "Masala Fries",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Fries",
-     "quantity": 200
-    },
-    {
-     "ingredient": "Chat Masala",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    }
-   ]
-  },
-  {
-   "sheet": "FRIES COSTING",
-   "item": "Garlic Mayo Fries",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Fries",
-     "quantity": 200
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    }
-   ]
-  },
-  {
-   "sheet": "FRIES COSTING",
-   "item": "Fries Bucket",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Fries",
-     "quantity": 300
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 15
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    }
-   ]
-  },
-  {
-   "sheet": "FRIES COSTING",
-   "item": "Malai Boti Fries (F 1 Box)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Fries",
-     "quantity": 140
-    },
-    {
-     "ingredient": "Malai Boti Topping",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    }
-   ]
-  },
-  {
-   "sheet": "FRIES COSTING",
-   "item": "Malai Boti Fries (F 2 Box)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Fries",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Malai Boti Topping",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 6
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    }
-   ]
-  },
-  {
-   "sheet": "FRIES COSTING",
-   "item": "Pizza Loaded Fries (F 1 Box)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Fries",
-     "quantity": 140
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    }
-   ]
-  },
-  {
-   "sheet": "FRIES COSTING",
-   "item": "Pizza Loaded Fries (F 2 Box)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Fries",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 6
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    }
-   ]
-  },
-  {
-   "sheet": "APPETIZERS COSTING",
-   "item": "Nuggets (6 Pc)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Nuggets",
-     "quantity": 6
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "APPETIZERS COSTING",
-   "item": "Nuggets (12 Pc)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Nuggets",
-     "quantity": 12
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "APPETIZERS COSTING",
-   "item": "Grilled Wings (6 Pc)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Wings",
-     "quantity": 6
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "APPETIZERS COSTING",
-   "item": "Grilled Wings (12 Pc)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Wings",
-     "quantity": 12
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "APPETIZERS COSTING",
-   "item": "Crispy Wings (6 Pc)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Wings",
-     "quantity": 6
-    },
-    {
-     "ingredient": "Maida",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "APPETIZERS COSTING",
-   "item": "Crispy Wings (12 Pc)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Wings",
-     "quantity": 12
-    },
-    {
-     "ingredient": "Maida",
-     "quantity": 200
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "APPETIZERS COSTING",
-   "item": "Hot Wings (6 Pc)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Wings",
-     "quantity": 6
-    },
-    {
-     "ingredient": "Maida",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 130
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "APPETIZERS COSTING",
-   "item": "Hot Wings (12 Pc)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Wings",
-     "quantity": 12
-    },
-    {
-     "ingredient": "Maida",
-     "quantity": 200
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 160
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PASTA COSTING",
-   "item": "Creamy Baked Pasta (F 1 Box)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Macrooni Paasta",
-     "quantity": 140
-    },
-    {
-     "ingredient": "Malai Boti Topping",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Milk Cream",
-     "quantity": 15
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    }
-   ]
-  },
-  {
-   "sheet": "PASTA COSTING",
-   "item": "Creamy Baked Pasta (F 2 Box)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Macrooni Paasta",
-     "quantity": 250
-    },
-    {
-     "ingredient": "Malai Boti Topping",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 6
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Milk Cream",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    }
-   ]
-  },
-  {
-   "sheet": "PASTA COSTING",
-   "item": "Alfredo Pasta (F 1 Box)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Alfredo Paasta",
-     "quantity": 140
-    },
-    {
-     "ingredient": "Malai Boti Topping",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 15
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Milk",
-     "quantity": 150
-    },
-    {
-     "ingredient": "Milk Cream",
-     "quantity": 15
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    }
-   ]
-  },
-  {
-   "sheet": "PASTA COSTING",
-   "item": "Alfredo Pasta (F 2 Box)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Alfredo Paasta",
-     "quantity": 250
-    },
-    {
-     "ingredient": "Malai Boti Topping",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 6
-    },
-    {
-     "ingredient": "Milk",
-     "quantity": 300
-    },
-    {
-     "ingredient": "Milk Cream",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    }
-   ]
-  },
-  {
-   "sheet": "PASTA COSTING",
-   "item": "Cruncy Pasta (F 1 Box)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Macrooni Paasta",
-     "quantity": 120
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Thai",
-     "quantity": 0.5
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Milk Cream",
-     "quantity": 15
-    },
-    {
-     "ingredient": "Maida",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    }
-   ]
-  },
-  {
-   "sheet": "PASTA COSTING",
-   "item": "Cruncy Pasta (F 2 Box)",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Macrooni Paasta",
-     "quantity": 230
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Thai",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Milk Cream",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Maida",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    }
-   ]
-  },
-  {
-   "sheet": "SANDWICH COSTING",
-   "item": "Calzone Chunks",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Thai",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Maida",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Fries",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "SANDWICH COSTING",
-   "item": "Pizza Stacker",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 120
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "SANDWICH COSTING",
-   "item": "Mexican Sandwich",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 160
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "SANDWICH COSTING",
-   "item": "Euro Sandwich",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 160
-    },
-    {
-     "ingredient": "Thai",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "BURGER COSTING",
-   "item": "Tikka Patty Burger",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Burger Bun",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Tikka Patty",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Burger Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "BURGER COSTING",
-   "item": "Jalapino Spicy Burger",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Burger Bun",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Tikka Patty",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Burger Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Jalapino",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "BURGER COSTING",
-   "item": "Zinger Cheese Burger",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Burger Bun",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Thai",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Burger Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Cheese Slice",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Maida",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "BURGER COSTING",
-   "item": "Chicken Patty Burger",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Burger Bun",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Chicken Patty",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Burger Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "BURGER COSTING",
-   "item": "Chicken Grilled Burger",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Burger Bun",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Thai",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Burger Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Cheese Slice",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "BURGER COSTING",
-   "item": "Mighty Burger",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Burger Bun",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Thai",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Burger Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Chicken Patty",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Cheese Slice",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "BURGER COSTING",
-   "item": "Tower Burger",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Burger Bun",
-     "quantity": 1.5
-    },
-    {
-     "ingredient": "Thai",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Burger Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Maida",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Cheese Slice",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "BURGER COSTING",
-   "item": "Zinger Burger",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Burger Bun",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Thai",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Burger Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Maida",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "BURGER COSTING",
-   "item": "Beef (Single) Patty Burger",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Burger Bun",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Beef Patty",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Burger Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Cheese Slice",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "BURGER COSTING",
-   "item": "Beef (Double) Patty Burger",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Burger Bun",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Beef Patty",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Burger Sauce",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Legend Sauce",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Cheese Slice",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.0
-    }
-   ]
-  },
-  {
-   "sheet": "CHINESE COSTING",
-   "item": "Vegetable Fried Rice",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Rice",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "China Salt",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Chicken Powder",
-     "quantity": 7
-    },
-    {
-     "ingredient": "Dara Mirch",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.2
-    }
-   ]
-  },
-  {
-   "sheet": "CHINESE COSTING",
-   "item": "Egg Fried Rice",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Rice",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "China Salt",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Chicken Powder",
-     "quantity": 7
-    },
-    {
-     "ingredient": "Dara Mirch",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Egg",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.2
-    }
-   ]
-  },
-  {
-   "sheet": "CHINESE COSTING",
-   "item": "Chicken Fried Rice",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Rice",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "China Salt",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Chicken Powder",
-     "quantity": 7
-    },
-    {
-     "ingredient": "Dara Mirch",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.2
-    }
-   ]
-  },
-  {
-   "sheet": "CHINESE COSTING",
-   "item": "Chicken Chowmain",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Chowmain",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "China Salt",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Chicken Powder",
-     "quantity": 7
-    },
-    {
-     "ingredient": "Dara Mirch",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.2
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Chilli Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Soya Sauce",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Mamasita Sauce",
-     "quantity": 4
-    }
-   ]
-  },
-  {
-   "sheet": "CHINESE COSTING",
-   "item": "Chicken Menchorion with Rice",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Rice",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "China Salt",
-     "quantity": 4
-    },
-    {
-     "ingredient": "Chicken Powder",
-     "quantity": 14
-    },
-    {
-     "ingredient": "Dara Mirch",
-     "quantity": 4
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.2
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Chilli Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Soya Sauce",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 80
-    }
-   ]
-  },
-  {
-   "sheet": "CHINESE COSTING",
-   "item": "Chicken Black Pepper Fried Rice",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Rice",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "China Salt",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Chicken Powder",
-     "quantity": 7
-    },
-    {
-     "ingredient": "Dara Mirch",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.2
-    },
-    {
-     "ingredient": "Black Pepper",
-     "quantity": 4
-    }
-   ]
-  },
-  {
-   "sheet": "CHINESE COSTING",
-   "item": "Chicken Shashlik with Rice",
-   "size": null,
-   "lines": [
-    {
-     "ingredient": "Rice",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 70
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 10
-    },
-    {
-     "ingredient": "China Salt",
-     "quantity": 4
-    },
-    {
-     "ingredient": "Chicken Powder",
-     "quantity": 14
-    },
-    {
-     "ingredient": "Dara Mirch",
-     "quantity": 4
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 1.2
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Chilli Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Soya Sauce",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Mamasita Sauce",
-     "quantity": 4
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 80
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Donar Special Pizza",
-   "size": "Medium",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 130
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 12
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Donar Special Pizza",
-   "size": "Large",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 150
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 230
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 24
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Donar Special Pizza",
-   "size": "XL",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 700
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 250
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 330
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 48
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Bihari Kabab Pizza",
-   "size": "Medium",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 130
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Seekh kabab",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 24
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Bihari Kabab Pizza",
-   "size": "Large",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 150
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 230
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Seekh kabab",
-     "quantity": 4
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 36
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Bihari Kabab Pizza",
-   "size": "XL",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 700
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 250
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 330
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Seekh kabab",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 48
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Butter Chicken Pizza",
-   "size": "Medium",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Malai Boti Topping",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 130
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Butter",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 24
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Butter Chicken Pizza",
-   "size": "Large",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Malai Boti Topping",
-     "quantity": 150
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 230
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Butter",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 36
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Butter Chicken Pizza",
-   "size": "XL",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 700
-    },
-    {
-     "ingredient": "Malai Boti Topping",
-     "quantity": 250
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 330
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Butter",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 48
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Crunchy Pizza",
-   "size": "Medium",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 130
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Thai",
-     "quantity": 0.4
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 24
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Crunchy Pizza",
-   "size": "Large",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 150
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 230
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Thai",
-     "quantity": 0.6
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 36
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Crunchy Pizza",
-   "size": "XL",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 700
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 250
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 330
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Thai",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 48
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Four Season Pizza",
-   "size": "Medium",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Malai Boti Topping",
-     "quantity": 50
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 130
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Sweet Corn",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 24
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Four Season Pizza",
-   "size": "Large",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 75
-    },
-    {
-     "ingredient": "Malai Boti Topping",
-     "quantity": 75
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 230
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Sweet Corn",
-     "quantity": 15
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 36
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Four Season Pizza",
-   "size": "XL",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 700
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 125
-    },
-    {
-     "ingredient": "Malai Boti Topping",
-     "quantity": 125
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 330
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Sweet Corn",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 48
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Kabab Crust Pizza",
-   "size": "Medium",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 130
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Seekh kabab",
-     "quantity": 6
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 24
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Kabab Crust Pizza",
-   "size": "Large",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 230
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Seekh kabab",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 36
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Kabab Crust Pizza",
-   "size": "XL",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 700
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 330
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Seekh kabab",
-     "quantity": 14
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 48
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Royal Crust Pizza",
-   "size": "Medium",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 130
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Seekh kabab",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 24
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Royal Crust Pizza",
-   "size": "Large",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 150
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 230
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Seekh kabab",
-     "quantity": 6
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 36
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Royal Crust Pizza",
-   "size": "XL",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 700
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 250
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 330
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Seekh kabab",
-     "quantity": 8
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 48
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Crown Crust Pizza",
-   "size": "Medium",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 130
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Seekh kabab",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 24
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Crown Crust Pizza",
-   "size": "Large",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 150
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 230
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 110
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Seekh kabab",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 36
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Crown Crust Pizza",
-   "size": "XL",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 700
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 250
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 330
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 130
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Seekh kabab",
-     "quantity": 4
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 48
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Vegetable Pizza",
-   "size": "Small",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 160
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 70
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 70
-    },
-    {
-     "ingredient": "Mashroom",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 12
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Vegetable Pizza",
-   "size": "Medium",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 130
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 120
-    },
-    {
-     "ingredient": "Mashroom",
-     "quantity": 15
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 24
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Vegetable Pizza",
-   "size": "Large",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 230
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 170
-    },
-    {
-     "ingredient": "Mashroom",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 36
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Vegetable Pizza",
-   "size": "XL",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 700
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 330
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 280
-    },
-    {
-     "ingredient": "Mashroom",
-     "quantity": 25
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 48
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Fajita Pizza",
-   "size": "Small",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 160
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 70
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Jalapino",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 12
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Fajita Pizza",
-   "size": "Medium",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 130
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Jalapino",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 24
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Fajita Pizza",
-   "size": "Large",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 150
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 230
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Jalapino",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 36
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Fajita Pizza",
-   "size": "XL",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 700
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 250
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 330
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Jalapino",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 48
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Chicken Smoked Pizza",
-   "size": "Small",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 160
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 70
-    },
-    {
-     "ingredient": "Smoked Sauce",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 12
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Chicken Smoked Pizza",
-   "size": "Medium",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 130
-    },
-    {
-     "ingredient": "Smoked Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 15
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 24
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Chicken Smoked Pizza",
-   "size": "Large",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 150
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 230
-    },
-    {
-     "ingredient": "Smoked Sauce",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 36
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Chicken Smoked Pizza",
-   "size": "XL",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 700
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 250
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 330
-    },
-    {
-     "ingredient": "Smoked Sauce",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 48
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Malai Boti Pizza",
-   "size": "Small",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 160
-    },
-    {
-     "ingredient": "Malai Boti Topping",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 70
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 12
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Malai Boti Pizza",
-   "size": "Medium",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Malai Boti Topping",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 130
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 15
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 24
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Malai Boti Pizza",
-   "size": "Large",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Malai Boti Topping",
-     "quantity": 150
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 230
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 36
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Malai Boti Pizza",
-   "size": "XL",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 700
-    },
-    {
-     "ingredient": "Malai Boti Topping",
-     "quantity": 250
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 330
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 48
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Tikka Pizza",
-   "size": "Small",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 160
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 70
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 1
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 12
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Tikka Pizza",
-   "size": "Medium",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 260
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 130
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 10
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 2
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 24
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Tikka Pizza",
-   "size": "Large",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 450
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 150
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 230
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 20
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 60
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 3
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 36
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  },
-  {
-   "sheet": "PIZZA COSTING",
-   "item": "Tikka Pizza",
-   "size": "XL",
-   "lines": [
-    {
-     "ingredient": "Dough",
-     "quantity": 700
-    },
-    {
-     "ingredient": "Tikka Topping",
-     "quantity": 250
-    },
-    {
-     "ingredient": "Cheese",
-     "quantity": 330
-    },
-    {
-     "ingredient": "Pizza Sauce",
-     "quantity": 80
-    },
-    {
-     "ingredient": "Vegetable",
-     "quantity": 40
-    },
-    {
-     "ingredient": "Olives",
-     "quantity": 30
-    },
-    {
-     "ingredient": "Open Ketchup",
-     "quantity": 100
-    },
-    {
-     "ingredient": "Tissue",
-     "quantity": 5
-    },
-    {
-     "ingredient": "Oil",
-     "quantity": 48
-    },
-    {
-     "ingredient": "Gas",
-     "quantity": 2.0
-    }
-   ]
-  }
- ]
 }
