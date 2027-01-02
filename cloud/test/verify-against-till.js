@@ -144,7 +144,7 @@ function diff(a, b, label) {
       await createSchema(db);
       // Wipe: this is a verification run, and a comparison against leftovers
       // from a previous run would prove nothing.
-      await db.run('TRUNCATE order_items, orders, shifts, expenses, staff, ingredients, stock_moves, live_status, sync_cursor, sessions, users, branches RESTART IDENTITY CASCADE');
+      await db.run('TRUNCATE order_items, orders, shifts, expenses, staff, ingredients, stock_moves, recipe_lines, live_status, sync_cursor, sessions, users, branches RESTART IDENTITY CASCADE');
       await db.run('INSERT INTO branches (id,name,api_key_hash) VALUES (?,?,?)', [1,'E-18 Branch','${sha(KEY_1)}']);
       await db.run('INSERT INTO branches (id,name,api_key_hash) VALUES (?,?,?)', [2,'CBR Town Branch','${sha(KEY_2)}']);
       await db.run('INSERT INTO users (email,password_hash,name,role) VALUES (?,?,?,?)',

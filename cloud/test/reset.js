@@ -187,7 +187,7 @@ let proc = null;
     exec([
       "const db = require('./db/pg');",
       '(async () => {',
-      `  for (const t of ['employees','staff','ingredients','stock_moves','order_items','orders','shifts','expenses','customers','live_status','sync_cursor','branch_backups','pairing_codes','staff_deletions']) {`,
+      `  for (const t of ['employees','staff','ingredients','stock_moves','recipe_lines','order_items','orders','shifts','expenses','customers','live_status','sync_cursor','branch_backups','pairing_codes','staff_deletions']) {`,
       `    try { await db.run('DELETE FROM ' + t + ' WHERE branch_id = ?', [${BRANCH}]); } catch (e) {}`,
       '  }',
       `  await db.run('DELETE FROM branches WHERE id = ?', [${BRANCH}]);`,

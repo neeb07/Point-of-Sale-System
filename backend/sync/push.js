@@ -283,6 +283,38 @@ const allCustomersStmt = db.prepare(`
     FROM customers
 `);
 
+/*
+ * Every recipe line, flattened, so head office can read the recipes too.
+ *
+ * Sent one line per row rather than as nested recipes because the sync only
+ * carries flat tables, and because a line is the thing that changes: edit a
+ * quantity and one row moves.
+ *
+ * The menu item travels as its NAME and size LABEL, not as its id. The cloud
+ * owns the menu and pushes it down, and the till stores what comes back under
+ * its own autoincrement ids — so a till's menu_item_id means nothing on the
+ * cloud, while the name is the copy of the cloud's own and matches exactly.
+ * Ingredients are different: the cloud already keys those by the till's
+ * local_id, so the ingredient goes up as an id.
+ *
+ * Only recipes for items still on the menu. A retired item's recipe is dead
+ * weight on the dashboard, and its name may well collide with the live item
+ * that replaced it.
+ */
+const allRecipeLinesStmt = db.prepare(`
+  SELECT ri.id,
+         r.id                AS recipe_id,
+         m.name              AS item_name,
+         v.label             AS variant_label,
+         ri.ingredient_id,
+         ri.quantity_required
+    FROM recipe_ingredients ri
+    JOIN recipes      r ON r.id = ri.recipe_id
+    JOIN menu_items   m ON m.id = r.menu_item_id AND m.active = 1
+    LEFT JOIN item_variants v ON v.id = r.variant_id
+   ORDER BY ri.id
+`);
+
 /** Longer than the sales cadence: these barely change, and a stale stock figure costs nothing. */
 const REFERENCE_INTERVAL_MS = 5 * 60 * 1000;
 
@@ -323,6 +355,45 @@ async function pushIngredients() {
   return { ok: true };
 }
 
+/**
+ * The recipes, so head office can read what each item consumes.
+ *
+ * These need pruning like the stock levels do — an edited recipe drops a line
+ * and a deleted one drops the lot, and neither tells the cloud anything by
+ * simply not arriving. But the list is an order of magnitude longer than the
+ * ingredients (around a thousand lines against sixty), so it cannot claim
+ * "this is everything" by fitting in one request the way they do.
+ *
+ * So the last chunk carries the ids of every line that should survive. The
+ * cloud deletes the rest only then, which means a push that dies halfway
+ * leaves the previous recipes standing rather than half of them.
+ */
+async function pushRecipeLines() {
+  const config = syncConfig();
+  if (!config) return { ok: true, skipped: 'not paired' };
+
+  const rows = allRecipeLinesStmt.all();
+  const keep = rows.map(r => r.id);
+
+  /*
+   * A till with no recipes at all still has to say so, or the cloud keeps
+   * whatever it last heard. One empty, complete batch does that.
+   */
+  if (!rows.length) {
+    const result = await postBatch(config, 'recipe_lines', [], { complete: true, keep: [] });
+    return result.ok ? { ok: true } : { ok: false, error: result.error };
+  }
+
+  for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+    const last = i + BATCH_SIZE >= rows.length;
+    const result = await postBatch(
+      config, 'recipe_lines', rows.slice(i, i + BATCH_SIZE),
+      last ? { complete: true, keep } : undefined);
+    if (!result.ok) return { ok: false, error: result.error };
+  }
+  return { ok: true };
+}
+
 async function pushReference() {
   const config = syncConfig();
   if (!config) return { skipped: 'not paired' };
@@ -334,6 +405,15 @@ async function pushReference() {
   if (!levels.ok) {
     state.lastError = levels.error;
     return { ok: false, error: levels.error };
+  }
+
+  // After the ingredients, because a recipe line points at one: arriving
+  // first would mean a moment where the dashboard has a recipe naming an
+  // ingredient it has never heard of.
+  const recipes = await pushRecipeLines();
+  if (!recipes.ok) {
+    state.lastError = recipes.error;
+    return { ok: false, error: recipes.error };
   }
 
   for (const [table, stmt] of [

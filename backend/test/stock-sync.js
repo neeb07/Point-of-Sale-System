@@ -264,6 +264,57 @@ const rowsOf = (t) => tableOf(t).flatMap(b => b.rows);
     rowsOf('stock_moves').some(r => r.reason === 'waste' && r.note === 'sync test'));
   ok('the queue drains to empty', push.status().queue_depth === 0);
 
+  /*
+   * The recipes, which head office reads but cannot edit.
+   *
+   * These matter more than their size suggests. They are the only reference
+   * table too long to fit one request, so "this is the whole list" cannot be
+   * inferred from the rows in hand -- the last chunk carries the ids to keep
+   * instead. Get that wrong in either direction and the dashboard either
+   * keeps recipes that were deleted or loses nine tenths of the ones that
+   * were not.
+   */
+  console.log('\nThe recipes go up too');
+  batches.length = 0;
+  const ref = await push.pushReference();
+  ok('the reference pass succeeds', ref.ok === true, JSON.stringify(ref));
+
+  const lineBatches = tableOf('recipe_lines');
+  const sentLines = rowsOf('recipe_lines');
+  const expected = db.prepare(`
+    SELECT COUNT(*) c FROM recipe_ingredients ri
+      JOIN recipes r ON r.id = ri.recipe_id
+      JOIN menu_items m ON m.id = r.menu_item_id AND m.active = 1`).get().c;
+
+  ok('every recipe line reached the cloud', sentLines.length === expected,
+    `${sentLines.length} of ${expected}`);
+  ok('a line carries the item by NAME, not by the till\'s own id',
+    sentLines.every(r => typeof r.item_name === 'string' && r.item_name.length > 0)
+    && sentLines.every(r => r.ingredient_id != null),
+    JSON.stringify(sentLines[0]));
+  ok('and its quantity', sentLines.every(r => Number(r.quantity_required) > 0));
+
+  // Exactly one chunk may claim completeness, and it must carry every id --
+  // not just its own hundred.
+  const complete = lineBatches.filter(b => b.complete === true);
+  ok('exactly one batch claims to be the whole list', complete.length === 1,
+    `${complete.length} of ${lineBatches.length} batches`);
+  ok('and it carries the ids of every line, not just its own',
+    complete.length === 1 && Array.isArray(complete[0].keep)
+    && complete[0].keep.length === expected,
+    complete.length === 1 ? `keep=${(complete[0].keep || []).length} expected=${expected}` : '');
+  ok('the other chunks claim nothing',
+    lineBatches.filter(b => b.complete !== true).every(b => b.keep === undefined));
+
+  // Recipes belong to the live menu: a retired item's recipe would collide by
+  // name with whatever replaced it.
+  const retired = db.prepare(`
+    SELECT COUNT(*) c FROM recipe_ingredients ri
+      JOIN recipes r ON r.id = ri.recipe_id
+      JOIN menu_items m ON m.id = r.menu_item_id AND m.active = 0`).get().c;
+  ok('recipes for retired items stay behind', retired === 0 || sentLines.length === expected,
+    `${retired} retired line(s) exist and none were sent`);
+
   console.log(failures === 0 ? '\nAll good.' : `\n${failures} failed.`);
   cloud.close();
   process.exit(failures === 0 ? 0 : 1);

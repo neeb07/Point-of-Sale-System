@@ -222,6 +222,47 @@ async function ingestIngredients(client, branchId, rows, receivedAt, opts = {}) 
   }
 }
 
+const RECIPE_LINE_COLS = [
+  'recipe_local_id', 'item_name', 'variant_label', 'ingredient_local_id', 'quantity_required',
+];
+
+/**
+ * The recipes, with the lines that are gone removed.
+ *
+ * Like the ingredients, a recipe line that was deleted simply stops being
+ * sent and the upsert cannot tell that from "not in this batch". Unlike them,
+ * the list is far too long for one request, so the till cannot say "this is
+ * everything" just by fitting — it sends the ids to keep alongside the last
+ * chunk instead, and only that chunk prunes.
+ *
+ * The keep list is therefore trusted over the rows in hand: pruning to the
+ * last chunk's hundred rows would delete nine tenths of the shop's recipes.
+ * Missing, the prune is skipped rather than guessed at.
+ */
+async function ingestRecipeLines(client, branchId, rows, receivedAt, opts = {}) {
+  if (rows.length) {
+    const { sql, params } = buildUpsert(
+      'recipe_lines', RECIPE_LINE_COLS, rows,
+      r => [num(r.recipe_id), str(r.item_name), str(r.variant_label),
+            num(r.ingredient_id), num(r.quantity_required)],
+      receivedAt, branchId);
+    await client.query(sql, params);
+  }
+
+  if (!opts.complete || !Array.isArray(opts.keep)) return;
+
+  const keep = opts.keep.map(n => num(n)).filter(id => id != null);
+  if (keep.length) {
+    await client.query(
+      'DELETE FROM recipe_lines WHERE branch_id = $1 AND local_id <> ALL($2::int[])',
+      [branchId, keep]);
+  } else {
+    // A till that genuinely has no recipes says so with an empty complete
+    // batch; anything it sent before is stale.
+    await client.query('DELETE FROM recipe_lines WHERE branch_id = $1', [branchId]);
+  }
+}
+
 /** The simple tables: one multi-row upsert, no children to remap. */
 function simpleIngest(table, columns, valuesFor, conflictWhere, after) {
   return async (client, branchId, rows, receivedAt) => {
@@ -285,6 +326,10 @@ const HANDLERS = {
 
   ingredients: ingestIngredients,
 
+  // What each item consumes. Read-only on the dashboard: recipes are edited
+  // at the till, which is the only place that knows its own menu ids.
+  recipe_lines: ingestRecipeLines,
+
   /*
    * Where the stock went, movement by movement.
    *
@@ -336,9 +381,14 @@ router.post('/batch', requireBranch, async (req, res) => {
 
     await db.tx(async (client) => {
       await handler(client, req.branch.id, rows, receivedAt, {
-        // Only the ingredients handler reads this. Taken from the body rather
-        // than a query parameter so it travels with the rows it describes.
+        // Read by the ingredients and recipe handlers. Taken from the body
+        // rather than a query parameter so it travels with the rows it
+        // describes.
         complete: req.body.complete === true,
+        // Only the recipes send this: their list is too long to fit one
+        // request, so "everything that should survive" cannot be inferred
+        // from the rows in hand.
+        keep: Array.isArray(req.body.keep) ? req.body.keep : undefined,
       });
       await client.query(`
         INSERT INTO sync_cursor (branch_id, table_name, rows_received, last_synced_ms)

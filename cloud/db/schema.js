@@ -271,6 +271,35 @@ CREATE INDEX IF NOT EXISTS idx_stock_moves_branch_ing
 CREATE INDEX IF NOT EXISTS idx_stock_moves_order
   ON stock_moves(branch_id, ref_type, ref_id);
 
+-- --------------------------------------------------------------- recipes --
+-- What each menu item takes out of the store, as the till knows it.
+--
+-- One row per ingredient line, flattened: the sync carries flat tables, and a
+-- line is the unit that changes when somebody edits a quantity.
+--
+-- The menu item arrives as a NAME and a size LABEL rather than an id. The
+-- cloud owns the menu and sends it down; each till then stores it under its
+-- own autoincrement ids, so a till's menu_item_id means nothing here. The name
+-- is a copy of this database's own and matches exactly. The ingredient is the
+-- other way round — the cloud already keys ingredients by the till's local_id.
+--
+-- Deliberately not foreign-keyed, like stock_moves: a recipe line that arrives
+-- before the menu item or the ingredient it names is stored, not refused.
+CREATE TABLE IF NOT EXISTS recipe_lines (
+  id                  SERIAL PRIMARY KEY,
+  branch_id           INTEGER NOT NULL,
+  local_id            INTEGER NOT NULL,
+  recipe_local_id     INTEGER,
+  item_name           TEXT,
+  variant_label       TEXT,
+  ingredient_local_id INTEGER,
+  quantity_required   DOUBLE PRECISION,
+  received_at         BIGINT NOT NULL,
+  UNIQUE (branch_id, local_id)
+);
+CREATE INDEX IF NOT EXISTS idx_recipe_lines_branch_item
+  ON recipe_lines(branch_id, item_name);
+
 -- ------------------------------------------------------------ sync cursor --
 -- Read by the dashboard, not by the sync. A report that silently omits the
 -- last three hours of a disconnected branch is worse than no report, so the

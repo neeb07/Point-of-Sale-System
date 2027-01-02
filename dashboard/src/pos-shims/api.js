@@ -196,10 +196,18 @@ export const inventoryAPI = {
   updateStock: readOnly('Stock'),
   updateThreshold: readOnly('Stock'),
   delete: readOnly('Stock'),
-  // Recipes live on the till, not in the cloud -- menu item ids are per
-  // branch, so there is nothing here to join them to. The Menu screen treats
-  // an empty list as "no recipes to show" rather than as an error.
-  recipes: () => Promise.resolve([]),
+  /*
+   * What each item consumes, as the branch's till knows it.
+   *
+   * The tills push their recipes up with their stock, and the cloud matches
+   * each line back to this database's menu by name -- a till's menu_item_id
+   * is its own autoincrement and means nothing here.
+   *
+   * Read-only, like the rest of this block. Recipes are edited at the till:
+   * it is the only place that knows its own menu, and two writers of the
+   * same recipe is how a quantity silently reverts.
+   */
+  recipes: () => request('GET', `/inventory/recipes${qs({ branch: currentStockBranch })}`),
 };
 
 /* ------------------------------------------------------------------ menu -- */

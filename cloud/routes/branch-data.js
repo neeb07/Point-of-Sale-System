@@ -317,6 +317,89 @@ router.get('/inventory', requireUser, async (req, res) => {
   }
 });
 
+/**
+ * The recipes, shaped exactly as the till's own endpoint shapes them.
+ *
+ * The Menu screen is shared code: whatever this returns is rendered by the
+ * same component that renders the till's answer, so the two have to agree
+ * field for field.
+ *
+ * Two joins do the translating. The menu item is matched by NAME within the
+ * branch, because a till's menu_item_id is its own autoincrement and means
+ * nothing here — the name is a copy of this database's own. The ingredient
+ * is matched on (branch_id, local_id), which is how the cloud already keys
+ * ingredients.
+ *
+ * Both are LEFT JOINs on purpose. A recipe line can arrive before the menu
+ * item or ingredient it names, and a line with an unresolved name is far
+ * better shown as a gap than dropped silently.
+ */
+router.get('/inventory/recipes', requireUser, async (req, res) => {
+  const s = scope(req, 'rl');
+  try {
+    const rows = await db.q(`
+      SELECT rl.recipe_local_id, rl.item_name, rl.variant_label, rl.branch_id,
+             mi.id                      AS menu_item_id,
+             mi.category,
+             v.id                       AS variant_id,
+             rl.ingredient_local_id     AS ingredient_id,
+             rl.quantity_required,
+             i.name                     AS ingredient_name,
+             i.unit,
+             COALESCE(i.is_prepared, 0) AS is_prepared
+        FROM recipe_lines rl
+        LEFT JOIN menu_items  mi ON mi.branch_id = rl.branch_id
+                                AND LOWER(mi.name) = LOWER(rl.item_name)
+        LEFT JOIN item_variants v ON v.menu_item_id = mi.id
+                                 AND LOWER(v.label) = LOWER(rl.variant_label)
+        LEFT JOIN ingredients i  ON i.branch_id = rl.branch_id
+                                AND i.local_id = rl.ingredient_local_id
+       WHERE 1 = 1${s.sql}
+       ORDER BY rl.item_name, rl.variant_label NULLS FIRST, i.name
+    `, s.params);
+
+    /*
+     * Rebuild the nesting the screen expects. Grouped by the till's own
+     * recipe id, which already means "one item at one size" — grouping by
+     * name and label instead would merge two branches' copies of the same
+     * pizza into one recipe.
+     */
+    const byRecipe = new Map();
+    for (const r of rows) {
+      const key = `${r.branch_id}:${r.recipe_local_id}`;
+      let g = byRecipe.get(key);
+      if (!g) {
+        g = {
+          id: key,
+          menu_item_id: r.menu_item_id,
+          menu_item_name: r.item_name,
+          category: r.category,
+          /*
+           * The cloud's own variant id, not the till's. The Menu screen
+           * lines a recipe up against a size by id, so a null here would
+           * leave every size of every pizza looking as though it had no
+           * recipe.
+           */
+          variant_id: r.variant_id == null ? null : Number(r.variant_id),
+          variant_label: r.variant_label,
+          lines: [],
+        };
+        byRecipe.set(key, g);
+      }
+      g.lines.push({
+        ingredient_id: r.ingredient_id,
+        quantity_required: Number(r.quantity_required),
+        name: r.ingredient_name,
+        unit: r.unit,
+        is_prepared: Number(r.is_prepared),
+      });
+    }
+    res.json([...byRecipe.values()]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 /* ------------------------------------------------------------ customers -- */
 
 /**
