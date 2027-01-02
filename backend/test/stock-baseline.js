@@ -58,8 +58,17 @@ const moveCount = () => db.prepare('SELECT COUNT(*) n FROM stock_moves').get().n
 
 // Put the till into the state the client's machine is actually in: a mix of
 // leftover figures from the old seed and whatever was typed in during testing.
-db.prepare('UPDATE settings SET value = NULL WHERE key = ?').run(baseline.VERSION_KEY);
 db.prepare('DELETE FROM settings WHERE key = ?').run(baseline.VERSION_KEY);
+/*
+ * And nobody has counted it yet.
+ *
+ * The copy this runs against is a real till, which by now carries stock
+ * entries made by staff -- and the reset rightly refuses a till like that
+ * (see the end of this file). Clearing them is what makes the opening
+ * scenario the one it claims to be: a machine still holding our test
+ * figures, which no member of staff has touched.
+ */
+db.prepare("DELETE FROM stock_moves WHERE staff_id IS NOT NULL AND reason <> 'sale'").run();
 const ing = db.prepare('SELECT id, name, unit FROM ingredients ORDER BY id LIMIT 3').all();
 if (ing.length < 3) { console.log('needs at least 3 ingredients'); process.exit(1); }
 db.prepare('UPDATE ingredients SET stock = 0').run();
@@ -131,6 +140,60 @@ ok('--force runs it despite the stamp', forced.applied === true && forced.zeroed
   JSON.stringify(forced));
 ok('and zeroes the shelf again',
   near(db.prepare('SELECT stock FROM ingredients WHERE id=?').get(ing[2].id).stock, 0));
+
+/*
+ * The case the version stamp cannot see.
+ *
+ * Two builds went out calling themselves 1.1.11, one from before this step
+ * existed. A till running the earlier one is UNSTAMPED and may still have
+ * been trading for weeks on stock somebody counted by hand. If the next
+ * update zeroed that, it would be the worst outcome this file can produce,
+ * and the stamp alone would not stop it.
+ */
+console.log('\nA till that was never stamped, but has been counted');
+db.prepare('DELETE FROM settings WHERE key = ?').run(baseline.VERSION_KEY);
+db.prepare('UPDATE ingredients SET stock = 0').run();
+db.prepare('UPDATE ingredients SET stock = 4200 WHERE id = ?').run(ing[0].id);
+db.prepare('UPDATE ingredients SET stock = 30 WHERE id = ?').run(ing[1].id);
+// A real person, signed in, recording a delivery -- the mark of a shop in use.
+db.prepare(`INSERT INTO stock_moves (ingredient_id, delta, balance_after, reason, staff_id, staff_name)
+            VALUES (?, 4200, 4200, 'purchase', 7, 'Aqeel')`).run(ing[0].id);
+const counted = baseline.applyBaseline({ log: quiet });
+ok('it refuses to zero a shop that has been counted',
+  near(db.prepare('SELECT stock FROM ingredients WHERE id=?').get(ing[0].id).stock, 4200)
+  && near(db.prepare('SELECT stock FROM ingredients WHERE id=?').get(ing[1].id).stock, 30),
+  JSON.stringify(counted));
+ok('and says so rather than going quiet', counted.skipped === 'already counted' && counted.counted >= 1,
+  JSON.stringify(counted));
+ok('it stamps anyway, so it cannot fire on a later update',
+  stamp() === baseline.BASELINE_VERSION);
+
+/*
+ * The opposite case must still work, or the step is useless: a till carrying
+ * our test figures, which no member of staff has ever touched.
+ */
+console.log('\nBut an untouched till is still zeroed');
+db.prepare('DELETE FROM settings WHERE key = ?').run(baseline.VERSION_KEY);
+db.prepare('DELETE FROM stock_moves WHERE staff_id IS NOT NULL').run();
+db.prepare('UPDATE ingredients SET stock = 7777 WHERE id = ?').run(ing[0].id);
+const fresh = baseline.applyBaseline({ log: quiet });
+ok('a till nobody has counted is still reset', fresh.applied === true && fresh.zeroed >= 1,
+  JSON.stringify(fresh));
+ok('and the shelf really is at zero',
+  near(db.prepare('SELECT stock FROM ingredients WHERE id=?').get(ing[0].id).stock, 0));
+
+/*
+ * A sale is not a count. Every till has sales; if they counted as somebody's
+ * work, the reset could never run anywhere.
+ */
+console.log('\nA sale does not count as somebody counting');
+db.prepare('DELETE FROM settings WHERE key = ?').run(baseline.VERSION_KEY);
+db.prepare('UPDATE ingredients SET stock = 500 WHERE id = ?').run(ing[0].id);
+db.prepare(`INSERT INTO stock_moves (ingredient_id, delta, balance_after, reason, staff_id, staff_name)
+            VALUES (?, -10, 490, 'sale', 7, 'Aqeel')`).run(ing[0].id);
+const afterSale = baseline.applyBaseline({ log: quiet });
+ok('sales alone do not block the reset', afterSale.applied === true,
+  JSON.stringify(afterSale));
 
 console.log(failures === 0 ? '\nAll good.' : `\n${failures} failed.`);
 process.exit(failures === 0 ? 0 : 1);

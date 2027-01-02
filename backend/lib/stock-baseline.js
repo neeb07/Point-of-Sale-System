@@ -65,6 +65,39 @@ function applyBaseline({ force = false, log = console.log } = {}) {
       return { skipped: 'already done', version: BASELINE_VERSION };
     }
 
+    /*
+     * Has anybody already counted this shop?
+     *
+     * The stamp above is not enough on its own. Two builds went out calling
+     * themselves 1.1.11 — one from before this step existed and one from
+     * after — so a till in the field may be unstamped and yet have been
+     * trading for weeks, with stock somebody counted by hand. Zeroing that
+     * on the next update is the exact disaster this file is written to avoid,
+     * and the version stamp cannot see it.
+     *
+     * A sale cannot tell us: sales move stock on any till, counted or not.
+     * What only a person does is adjust the shelf — a count, a delivery, a
+     * waste entry, a batch made in the kitchen — while signed in. One such
+     * movement means this till's figures are somebody's work, not leftovers
+     * from our testing, and nothing here may touch them.
+     *
+     * The baseline's own corrections are written with no staff_id, so they
+     * do not count as somebody's work and a half-applied reset can still
+     * finish.
+     */
+    const counted = db.prepare(`
+      SELECT COUNT(*) c FROM stock_moves
+       WHERE staff_id IS NOT NULL
+         AND reason IN ('purchase', 'correction', 'waste', 'batch_in', 'batch_out')
+    `).get().c;
+
+    if (!force && counted > 0) {
+      writeVersionStmt.run(VERSION_KEY, BASELINE_VERSION);
+      log(`Stock: this till has ${counted} stock entries made by staff — ` +
+          'leaving the shelf exactly as it is.');
+      return { applied: false, skipped: 'already counted', counted, version: BASELINE_VERSION };
+    }
+
     const nonZero = db.prepare(
       'SELECT id, name, unit, stock FROM ingredients WHERE stock IS NOT NULL AND stock <> 0'
     ).all();

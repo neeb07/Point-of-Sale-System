@@ -66,7 +66,25 @@ function runCase(setupSrc) {
     process.env.POS_USER_DATA_PATH = ${JSON.stringify(c.dir)};
     const Database = require(${JSON.stringify(path.join(ROOT, 'node_modules', 'better-sqlite3'))});
     const file = ${JSON.stringify(c.file)};
-    (function setup(){ const db = new Database(file); ${setupSrc}; db.close(); })();
+    (function setup(){
+      const db = new Database(file);
+      /*
+       * Put the three seed ingredients back before anything else.
+       *
+       * The copy this runs against is a real till, and once it has taken
+       * this update they are gone from it -- which would quietly turn every
+       * case below into a test of nothing. Recreating them makes the test
+       * say the same thing on a till that has had the cleanup and one that
+       * has not.
+       */
+      const add = db.prepare('INSERT INTO ingredients (name, unit, stock) VALUES (?, ?, 0)');
+      for (const n of ${JSON.stringify(SEED)}) {
+        const row = db.prepare('SELECT id FROM ingredients WHERE name = ? COLLATE NOCASE').get(n);
+        if (!row) add.run(n, 'unit');
+      }
+      ${setupSrc};
+      db.close();
+    })();
     const res = require(${JSON.stringify(path.join(ROOT, 'lib', 'recipe-import'))})
       .applyBundled({ log: () => {} });
     // applyBundled wraps the importer's own report.
