@@ -1590,37 +1590,35 @@ export default function Reports() {
           </div>
 
           {/*
-            Taking the figures out of the building — printed or downloaded — is
-            an administrator action. A manager reads the day's numbers on
-            screen. Print sits behind the same gate as the exports because a
-            printout leaves the shop just as easily as a spreadsheet.
+            Printing and exporting are open to anyone who can open this screen.
+            Restricting them never protected the figures: whoever is standing
+            here is already reading the same numbers on screen, and a phone
+            photographs a screen as well as a spreadsheet copies it. All the
+            gate did was make a manager fetch the owner to print a stock list.
+            What a person may SEE is still decided upstream — a manager's
+            reports cover their own shifts — and the export only ever carries
+            the rows already on the screen.
           */}
-          {isAdmin ? (
-            <div className="flex gap-4 mt-6 print:hidden">
-              <button
-                onClick={printReport}
-                className="flex items-center gap-2 px-6 py-2.5 bg-gray-900 text-white rounded-lg text-sm font-bold hover:bg-gray-800 transition-colors"
-              >
-                <Printer size={16} /> Print Report
-              </button>
-              <button
-                onClick={exportExcel}
-                className="flex items-center gap-2 px-6 py-2.5 bg-gray-900 text-white rounded-lg text-sm font-bold hover:bg-gray-800 transition-colors"
-              >
-                <FileSpreadsheet size={16} /> Export Excel
-              </button>
-              <button
-                onClick={exportCSV}
-                className="flex items-center gap-2 px-6 py-2.5 bg-white border border-gray-300 text-gray-700 rounded-lg text-sm font-bold hover:bg-gray-50 transition-colors"
-              >
-                <Download size={16} /> Export CSV
-              </button>
-            </div>
-          ) : (
-            <div className="mt-6 text-xs text-gray-400 print:hidden">
-              Exporting and printing reports is restricted to an administrator.
-            </div>
-          )}
+          <div className="flex gap-4 mt-6 print:hidden">
+            <button
+              onClick={printReport}
+              className="flex items-center gap-2 px-6 py-2.5 bg-gray-900 text-white rounded-lg text-sm font-bold hover:bg-gray-800 transition-colors"
+            >
+              <Printer size={16} /> Print Report
+            </button>
+            <button
+              onClick={exportExcel}
+              className="flex items-center gap-2 px-6 py-2.5 bg-gray-900 text-white rounded-lg text-sm font-bold hover:bg-gray-800 transition-colors"
+            >
+              <FileSpreadsheet size={16} /> Export Excel
+            </button>
+            <button
+              onClick={exportCSV}
+              className="flex items-center gap-2 px-6 py-2.5 bg-white border border-gray-300 text-gray-700 rounded-lg text-sm font-bold hover:bg-gray-50 transition-colors"
+            >
+              <Download size={16} /> Export CSV
+            </button>
+          </div>
         </div>
 
       </div>

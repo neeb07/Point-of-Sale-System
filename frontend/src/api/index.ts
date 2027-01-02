@@ -289,6 +289,18 @@ export const inventoryAPI = {
   lowStock: () => request<{ count: number }>('GET', '/inventory/low-stock'),
   /** Every menu recipe with its ingredient lines, for the Menu screen. */
   recipes: () => request<Recipe[]>('GET', '/inventory/recipes'),
+  /**
+   * Save one item-and-size's whole ingredient list at once.
+   *
+   * The whole list, not a patch: there is then no way to leave a recipe
+   * half-saved, and an empty list is how a recipe is cleared. Administrators
+   * only — the server refuses anyone else, whatever the screen shows.
+   */
+  saveRecipe: (body: {
+    menu_item_id: number;
+    variant_id: number | null;
+    lines: { ingredient_id: number; quantity_required: number }[];
+  }) => request<{ id: number; lines: RecipeLine[] }>('PUT', '/inventory/recipes', body),
 };
 
 export const shiftsAPI = {

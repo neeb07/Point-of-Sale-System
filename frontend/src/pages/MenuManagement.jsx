@@ -81,13 +81,49 @@ export default function MenuManagement() {
    */
   const [recipes, setRecipes] = useState([]);
   const [openRecipe, setOpenRecipe] = useState(null);
+  const [recipeBump, setRecipeBump] = useState(0);
   useEffect(() => {
     let cancelled = false;
     inventoryAPI.recipes()
       .then(rows => { if (!cancelled) setRecipes(Array.isArray(rows) ? rows : []); })
       .catch(() => { if (!cancelled) setRecipes([]); });
     return () => { cancelled = true; };
-  }, [menuItems.length]);
+  }, [menuItems.length, recipeBump]);
+
+  /*
+   * Editing a recipe, which only an administrator may do.
+   *
+   * The ingredient list is fetched once and only for an administrator: it is
+   * the dropdown's contents and nobody else can open the form. On the
+   * dashboard this returns the cloud's mirror and the save would be refused
+   * anyway, which is why the button is not offered there either.
+   */
+  const [ingredients, setIngredients] = useState([]);
+  const [editingRecipe, setEditingRecipe] = useState(null);
+  useEffect(() => {
+    if (!isAdmin) return undefined;
+    let cancelled = false;
+    inventoryAPI.getAll()
+      .then(rows => { if (!cancelled) setIngredients(Array.isArray(rows) ? rows : []); })
+      .catch(() => { if (!cancelled) setIngredients([]); });
+    return () => { cancelled = true; };
+  }, [isAdmin]);
+
+  /**
+   * Open the form for one item and one size.
+   *
+   * `variantId` is null for an item sold in a single size. A size with no
+   * recipe yet opens empty rather than being refused — the commonest reason
+   * to come here is that an item deducts nothing and somebody wants to fix
+   * that.
+   */
+  const openRecipeEditor = (item, variantId, existing) => setEditingRecipe({
+    item,
+    variantId: variantId == null ? null : Number(variantId),
+    lines: (existing && existing.lines || []).map(l => ({
+      ingredient_id: l.ingredient_id, quantity_required: String(l.quantity_required),
+    })),
+  });
 
   const recipesByItem = useMemo(() => {
     const m = new Map();
@@ -241,13 +277,35 @@ export default function MenuManagement() {
                     </span>
                   </button>
                 ) : knowsRecipes && (
-                  <div style={{
-                    marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 5,
-                    color: 'rgba(255,255,255,0.75)', fontSize: 11, fontWeight: 600,
-                  }}>
-                    <ClipboardList size={12} />
-                    No recipe — sells without deducting stock
-                  </div>
+                  /*
+                    An item with no recipe sells without touching stock, so
+                    this is the most useful button on the screen for an
+                    administrator: it is the only place the gap can be closed.
+                    Without the rights it stays the plain warning it was.
+                  */
+                  isAdmin ? (
+                    <button
+                      onClick={() => setOpenRecipe(expanded ? null : item.id)}
+                      style={{
+                        marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 5,
+                        background: 'rgba(255,255,255,0.18)', border: 'none', cursor: 'pointer',
+                        color: '#FFFFFF', fontSize: 11, fontWeight: 600,
+                        padding: '3px 9px', borderRadius: 999, fontFamily: 'inherit',
+                      }}
+                    >
+                      {expanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+                      No recipe
+                      <span style={{ opacity: 0.75, fontWeight: 500 }}>add one</span>
+                    </button>
+                  ) : (
+                    <div style={{
+                      marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 5,
+                      color: 'rgba(255,255,255,0.75)', fontSize: 11, fontWeight: 600,
+                    }}>
+                      <ClipboardList size={12} />
+                      No recipe — sells without deducting stock
+                    </div>
+                  )
                 )}
               </div>
               <div style={{ color: '#FFFFFF', fontWeight: 700, fontSize: 16, marginRight: 16 }}>
@@ -282,21 +340,48 @@ export default function MenuManagement() {
                 background: '#FFFFFF', border: '1px solid #FCA5A5', borderTop: 'none',
                 borderRadius: '0 0 16px 16px', padding: '12px 16px',
               }}>
-                {itemRecipes
-                  .slice()
-                  .sort((a, b) => String(a.variant_label || '').localeCompare(String(b.variant_label || '')))
-                  .map(r => (
-                    <div key={r.id} style={{ marginBottom: 10 }}>
-                      {r.variant_label && (
-                        <div style={{ fontSize: 11, fontWeight: 700, color: '#B91C1C',
-                                      textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 4 }}>
-                          {r.variant_label}
-                        </div>
-                      )}
+                {/*
+                  One row per size, whether or not it has a recipe yet.
+                  Listing the sizes from the ITEM rather than from the recipes
+                  is what makes the gaps visible: a pizza with three sizes
+                  costed and the fourth forgotten reads as three rows and a
+                  blank, instead of looking complete.
+                */}
+                {(item.has_variants === 1 && (item.variants || []).length
+                  ? item.variants.map(v => ({ variantId: v.id, label: v.label }))
+                  : [{ variantId: null, label: '' }]
+                ).map(slot => {
+                  const r = itemRecipes.find(x => (x.variant_id ?? null) === (slot.variantId ?? null));
+                  const lines = (r && r.lines) || [];
+                  return (
+                    <div key={slot.variantId ?? 'single'} style={{ marginBottom: 10 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                        {slot.label && (
+                          <div style={{ fontSize: 11, fontWeight: 700, color: '#B91C1C',
+                                        textTransform: 'uppercase', letterSpacing: 0.4 }}>
+                            {slot.label}
+                          </div>
+                        )}
+                        {isAdmin && (
+                          <button
+                            onClick={() => openRecipeEditor(item, slot.variantId, r)}
+                            style={{
+                              display: 'inline-flex', alignItems: 'center', gap: 4,
+                              background: 'none', border: '1px solid #E5E7EB', cursor: 'pointer',
+                              color: '#B91C1C', fontSize: 11, fontWeight: 700,
+                              padding: '2px 8px', borderRadius: 6, fontFamily: 'inherit',
+                            }}
+                          >
+                            <Pencil size={11} /> {lines.length ? 'Edit' : 'Add recipe'}
+                          </button>
+                        )}
+                      </div>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px' }}>
-                        {r.lines.length === 0
-                          ? <span style={{ fontSize: 12, color: '#9CA3AF' }}>No ingredients listed.</span>
-                          : r.lines.map(l => (
+                        {lines.length === 0
+                          ? <span style={{ fontSize: 12, color: '#9CA3AF' }}>
+                              No ingredients — this sells without deducting stock.
+                            </span>
+                          : lines.map(l => (
                             <span key={l.ingredient_id} style={{
                               fontSize: 12, color: '#374151',
                               background: l.is_prepared ? '#FEF3C7' : '#F3F4F6',
@@ -312,7 +397,8 @@ export default function MenuManagement() {
                           ))}
                       </div>
                     </div>
-                  ))}
+                  );
+                })}
                 <div style={{ fontSize: 11, color: '#9CA3AF', borderTop: '1px solid #F3F4F6', paddingTop: 8 }}>
                   Deducted from stock each time this is sold — including inside a deal.
                   Shaded items are made in the kitchen rather than bought.
@@ -323,6 +409,15 @@ export default function MenuManagement() {
           );
         })}
       </div>
+
+      {editingRecipe && (
+        <RecipeModal
+          draft={editingRecipe}
+          ingredients={ingredients}
+          onClose={() => setEditingRecipe(null)}
+          onSaved={() => { setEditingRecipe(null); setRecipeBump(n => n + 1); }}
+        />
+      )}
 
       {modalOpen && (
         <ItemModal
@@ -373,6 +468,207 @@ function IconBtn({ icon: Icon, hoverBg, hoverColor, defaultColor, onClick }) {
     >
       <Icon size={16} style={{ color: defaultColor, transition: 'color 0.15s' }} />
     </button>
+  );
+}
+
+/**
+ * Edit what one menu item, at one size, takes out of the store.
+ *
+ * The form saves the WHOLE list in one request rather than patching lines
+ * one at a time, which is what makes it safe to cancel: nothing is written
+ * until Save, and there is no way to leave a recipe half-applied.
+ *
+ * Quantities stay as typed text until save. Parsing on every keystroke turns
+ * "0.5" into 0 the moment the dot is typed, and a recipe full of zeroes is a
+ * recipe that silently stops deducting.
+ *
+ * An administrator is the only one who can open this, and the server checks
+ * again regardless: a recipe decides how much stock a sale takes off, so
+ * whoever can edit it can make the stock stop moving.
+ */
+function RecipeModal({ draft, ingredients, onClose, onSaved }) {
+  const [lines, setLines] = useState(draft.lines.length ? draft.lines : []);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const byId = useMemo(() => {
+    const m = new Map();
+    (ingredients || []).forEach(i => m.set(Number(i.id), i));
+    return m;
+  }, [ingredients]);
+
+  // An ingredient already in the list is not offered again: two lines for the
+  // same ingredient would have the second silently win on save.
+  const chosen = new Set(lines.map(l => Number(l.ingredient_id)).filter(Boolean));
+  const sizeLabel = (draft.item.variants || []).find(v => v.id === draft.variantId);
+
+  const setLine = (i, patch) => setLines(ls => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
+  const addLine = () => setLines(ls => [...ls, { ingredient_id: '', quantity_required: '' }]);
+  const removeLine = (i) => setLines(ls => ls.filter((_, j) => j !== i));
+
+  const save = async () => {
+    const clean = lines
+      .map(l => ({ ingredient_id: Number(l.ingredient_id), quantity_required: Number(l.quantity_required) }))
+      .filter(l => l.ingredient_id && Number.isFinite(l.quantity_required) && l.quantity_required > 0);
+
+    // Every row filled in must survive the clean. A row with a name and a
+    // blank or zero quantity is a half-finished thought, and dropping it
+    // quietly would leave an ingredient out of the recipe for good.
+    const filled = lines.filter(l => l.ingredient_id || String(l.quantity_required).trim());
+    if (clean.length !== filled.length) {
+      setError('Every ingredient needs a quantity greater than zero.');
+      return;
+    }
+    setSaving(true);
+    setError('');
+    try {
+      await inventoryAPI.saveRecipe({
+        menu_item_id: draft.item.id,
+        variant_id: draft.variantId,
+        lines: clean,
+      });
+      onSaved();
+    } catch (e) {
+      setError((e && e.message) || 'Could not save the recipe.');
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div
+      onClick={onClose}
+      style={{
+        position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 60,
+        display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20,
+      }}
+    >
+      <div
+        onClick={e => e.stopPropagation()}
+        style={{
+          background: '#FFFFFF', borderRadius: 16, width: '100%', maxWidth: 560,
+          maxHeight: '86vh', display: 'flex', flexDirection: 'column',
+        }}
+      >
+        <div style={{
+          padding: '16px 20px', borderBottom: '1px solid #F3F4F6',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        }}>
+          <div>
+            <div style={{ fontWeight: 800, fontSize: 16, color: '#111827' }}>
+              Recipe — {draft.item.name}
+            </div>
+            <div style={{ fontSize: 12, color: '#6B7280' }}>
+              {sizeLabel ? sizeLabel.label : 'One size'} · per item sold
+            </div>
+          </div>
+          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6B7280' }}>
+            <X size={20} />
+          </button>
+        </div>
+
+        <div style={{ padding: '14px 20px', overflowY: 'auto', flex: 1 }}>
+          {lines.length === 0 && (
+            <div style={{ fontSize: 13, color: '#6B7280', marginBottom: 12 }}>
+              Nothing here yet, so this sells without deducting stock. Add the
+              ingredients it uses and how much of each goes into one.
+            </div>
+          )}
+
+          {lines.map((l, i) => {
+            const ing = byId.get(Number(l.ingredient_id));
+            return (
+              <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
+                <select
+                  value={l.ingredient_id}
+                  onChange={e => setLine(i, { ingredient_id: e.target.value })}
+                  style={{
+                    flex: 1, minWidth: 0, padding: '7px 9px', borderRadius: 8, fontSize: 13,
+                    border: '1px solid #E5E7EB', fontFamily: 'inherit', background: '#FFFFFF',
+                  }}
+                >
+                  <option value="">Choose an ingredient…</option>
+                  {(ingredients || [])
+                    .filter(x => Number(x.id) === Number(l.ingredient_id) || !chosen.has(Number(x.id)))
+                    .map(x => (
+                      <option key={x.id} value={x.id}>
+                        {x.name}{x.is_prepared ? ' (made in kitchen)' : ''}
+                      </option>
+                    ))}
+                </select>
+                <input
+                  value={l.quantity_required}
+                  onChange={e => setLine(i, { quantity_required: e.target.value })}
+                  inputMode="decimal"
+                  placeholder="Qty"
+                  style={{
+                    width: 86, padding: '7px 9px', borderRadius: 8, fontSize: 13,
+                    border: '1px solid #E5E7EB', fontFamily: 'inherit', textAlign: 'right',
+                  }}
+                />
+                <span style={{ width: 42, fontSize: 12, color: '#6B7280' }}>{ing ? ing.unit : ''}</span>
+                <button
+                  onClick={() => removeLine(i)}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9CA3AF' }}
+                  title="Remove"
+                >
+                  <Trash2 size={15} />
+                </button>
+              </div>
+            );
+          })}
+
+          <button
+            onClick={addLine}
+            style={{
+              marginTop: 4, display: 'inline-flex', alignItems: 'center', gap: 6,
+              background: '#F3F4F6', border: 'none', cursor: 'pointer', color: '#374151',
+              fontSize: 13, fontWeight: 700, padding: '7px 12px', borderRadius: 8, fontFamily: 'inherit',
+            }}
+          >
+            <Plus size={14} /> Add ingredient
+          </button>
+
+          {error && (
+            <div style={{ marginTop: 12, fontSize: 12, color: '#B91C1C', fontWeight: 600 }}>{error}</div>
+          )}
+        </div>
+
+        <div style={{
+          padding: '12px 20px', borderTop: '1px solid #F3F4F6',
+          display: 'flex', gap: 10, justifyContent: 'space-between', alignItems: 'center',
+        }}>
+          {/*
+            Saying it plainly. Changing a recipe changes what every future
+            sale takes off the shelf; it does not touch what is on the shelf
+            now, and it does not rewrite past orders.
+          */}
+          <span style={{ fontSize: 11, color: '#9CA3AF', flex: 1 }}>
+            Applies to future sales. Stock on hand and past orders are unchanged.
+          </span>
+          <button
+            onClick={onClose}
+            style={{
+              padding: '8px 14px', borderRadius: 8, fontSize: 13, fontWeight: 700,
+              border: '1px solid #E5E7EB', background: '#FFFFFF', color: '#374151',
+              cursor: 'pointer', fontFamily: 'inherit',
+            }}
+          >
+            Cancel
+          </button>
+          <button
+            onClick={save}
+            disabled={saving}
+            style={{
+              padding: '8px 16px', borderRadius: 8, fontSize: 13, fontWeight: 700,
+              border: 'none', background: saving ? '#9CA3AF' : '#B91C1C', color: '#FFFFFF',
+              cursor: saving ? 'default' : 'pointer', fontFamily: 'inherit',
+            }}
+          >
+            {saving ? 'Saving…' : 'Save recipe'}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 

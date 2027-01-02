@@ -14,7 +14,8 @@
       "Prepared items (dough, toppings, sauces) are counted directly. No batch recipes yet, so raw flour/chicken/spices are not consumed (client: Option A).",
       "All stock starts at 0; the shop enters its own opening counts.",
       "The workbook spells it \"Chiken Patty\". Corrected to \"Chicken Patty\" so the shop does not see two nearly identical lines; the misspelt row is retired once no recipe uses it.",
-      "Zinger Fillet, Lettuce and Mayo are seed data from before Blaze's own recipes; the only recipes referencing them belong to retired menu items, and the live Zinger and Mighty Burgers use Thai and Vegetable instead. Listed as demo_ingredients so the importer removes them (client, Jan 2027)."
+      "Zinger Fillet, Lettuce and Mayo are seed data from before Blaze's own recipes; the only recipes referencing them belong to retired menu items, and the live Zinger and Mighty Burgers use Thai and Vegetable instead. Listed as demo_ingredients so the importer removes them (client, Jan 2027).",
+      "Chicken Supreme and Chicken Tandoori use the Chicken Tikka Pizza recipe at every size, on the client's instruction (Jan 2027). They are copies, not references: if the client later gives real recipes for either, replace those entries and the other two pizzas are unaffected."
     ],
     "counts": {
       "ingredients": 53,
@@ -4723,6 +4724,382 @@
     {
       "sheet": "PIZZA COSTING",
       "item": "Tikka Pizza",
+      "size": "XL",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 700
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 250
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 330
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 48
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "Chicken Supreme",
+      "size": "Small",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 160
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 70
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 12
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "Chicken Supreme",
+      "size": "Medium",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 130
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 24
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "Chicken Supreme",
+      "size": "Large",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 150
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 230
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 36
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "Chicken Supreme",
+      "size": "XL",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 700
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 250
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 330
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 80
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 48
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "Chicken Tandoori",
+      "size": "Small",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 160
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 70
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 5
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 1
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 12
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "Chicken Tandoori",
+      "size": "Medium",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 260
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 100
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 130
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 10
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 2
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 24
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "Chicken Tandoori",
+      "size": "Large",
+      "lines": [
+        {
+          "ingredient": "Dough",
+          "quantity": 450
+        },
+        {
+          "ingredient": "Tikka Topping",
+          "quantity": 150
+        },
+        {
+          "ingredient": "Cheese",
+          "quantity": 230
+        },
+        {
+          "ingredient": "Pizza Sauce",
+          "quantity": 40
+        },
+        {
+          "ingredient": "Vegetable",
+          "quantity": 30
+        },
+        {
+          "ingredient": "Olives",
+          "quantity": 20
+        },
+        {
+          "ingredient": "Open Ketchup",
+          "quantity": 60
+        },
+        {
+          "ingredient": "Tissue",
+          "quantity": 3
+        },
+        {
+          "ingredient": "Oil",
+          "quantity": 36
+        },
+        {
+          "ingredient": "Gas",
+          "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "Chicken Tandoori",
       "size": "XL",
       "lines": [
         {
