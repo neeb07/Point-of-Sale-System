@@ -15,7 +15,8 @@
       "All stock starts at 0; the shop enters its own opening counts.",
       "The workbook spells it \"Chiken Patty\". Corrected to \"Chicken Patty\" so the shop does not see two nearly identical lines; the misspelt row is retired once no recipe uses it.",
       "Zinger Fillet, Lettuce and Mayo are seed data from before Blaze's own recipes; the only recipes referencing them belong to retired menu items, and the live Zinger and Mighty Burgers use Thai and Vegetable instead. Listed as demo_ingredients so the importer removes them (client, Jan 2027).",
-      "Chicken Supreme and Chicken Tandoori use the Chicken Tikka Pizza recipe at every size, on the client's instruction (Jan 2027). They are copies, not references: if the client later gives real recipes for either, replace those entries and the other two pizzas are unaffected."
+      "Chicken Supreme and Chicken Tandoori use the Chicken Tikka Pizza recipe at every size, on the client's instruction (Jan 2027). They are copies, not references: if the client later gives real recipes for either, replace those entries and the other two pizzas are unaffected.",
+      "Bottled drinks and water are stocked as whole bottles: one sold is one off the shelf, so each size-and-option is its own ingredient with a recipe of exactly 1. Option A and Option B are priced differently and are therefore different products, not one drink in two sizes. No purchase cost is set -- the client has not given buying prices for these (client, Jan 2027)."
     ],
     "counts": {
       "ingredients": 53,
@@ -347,6 +348,66 @@
       "name": "Gas",
       "unit": "unit",
       "cost_per_unit": 25.0,
+      "is_prepared": false
+    },
+    {
+      "name": "500ml Drink (Option A)",
+      "unit": "bottle",
+      "is_prepared": false
+    },
+    {
+      "name": "500ml Drink (Option B)",
+      "unit": "bottle",
+      "is_prepared": false
+    },
+    {
+      "name": "Regular Drink (Option A)",
+      "unit": "bottle",
+      "is_prepared": false
+    },
+    {
+      "name": "Regular Drink (Option B)",
+      "unit": "bottle",
+      "is_prepared": false
+    },
+    {
+      "name": "1 Liter Drink (Option A)",
+      "unit": "bottle",
+      "is_prepared": false
+    },
+    {
+      "name": "1 Liter Drink (Option B)",
+      "unit": "bottle",
+      "is_prepared": false
+    },
+    {
+      "name": "1.5 Liter Drink (Option A)",
+      "unit": "bottle",
+      "is_prepared": false
+    },
+    {
+      "name": "1.5 Liter Drink (Option B)",
+      "unit": "bottle",
+      "is_prepared": false
+    },
+    {
+      "name": "2.25 Liter Drink (Option A)",
+      "unit": "bottle",
+      "is_prepared": false
+    },
+    {
+      "name": "2.25 Liter Drink (Option B)",
+      "unit": "bottle",
+      "is_prepared": false
+    },
+    {
+      "name": "Mineral Water (500ml)",
+      "unit": "bottle",
+      "is_prepared": false
+    },
+    {
+      "name": "Mineral Water (1.5 Litre)",
+      "unit": "bottle",
       "is_prepared": false
     }
   ],
@@ -5141,6 +5202,138 @@
         {
           "ingredient": "Gas",
           "quantity": 2.0
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "500ml Drink",
+      "size": "Option A",
+      "lines": [
+        {
+          "ingredient": "500ml Drink (Option A)",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "500ml Drink",
+      "size": "Option B",
+      "lines": [
+        {
+          "ingredient": "500ml Drink (Option B)",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "Regular Drink",
+      "size": "Option A",
+      "lines": [
+        {
+          "ingredient": "Regular Drink (Option A)",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "Regular Drink",
+      "size": "Option B",
+      "lines": [
+        {
+          "ingredient": "Regular Drink (Option B)",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "1 Liter Drink",
+      "size": "Option A",
+      "lines": [
+        {
+          "ingredient": "1 Liter Drink (Option A)",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "1 Liter Drink",
+      "size": "Option B",
+      "lines": [
+        {
+          "ingredient": "1 Liter Drink (Option B)",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "1.5 Liter Drink",
+      "size": "Option A",
+      "lines": [
+        {
+          "ingredient": "1.5 Liter Drink (Option A)",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "1.5 Liter Drink",
+      "size": "Option B",
+      "lines": [
+        {
+          "ingredient": "1.5 Liter Drink (Option B)",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "2.25 Liter Drink",
+      "size": "Option A",
+      "lines": [
+        {
+          "ingredient": "2.25 Liter Drink (Option A)",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "2.25 Liter Drink",
+      "size": "Option B",
+      "lines": [
+        {
+          "ingredient": "2.25 Liter Drink (Option B)",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "Mineral Water",
+      "size": "500ml",
+      "lines": [
+        {
+          "ingredient": "Mineral Water (500ml)",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "sheet": "CLIENT INSTRUCTION (Jan 2027)",
+      "item": "Mineral Water",
+      "size": "1.5 Litre",
+      "lines": [
+        {
+          "ingredient": "Mineral Water (1.5 Litre)",
+          "quantity": 1
         }
       ]
     }
